@@ -2,10 +2,12 @@ const crypto = require('node:crypto');
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
 const { authenticateToken } = require("../middleware/auth");
 const StudentProgress = require("../models/StudentProgress");
 const router = express.Router();
+const googleClient = new OAuth2Client();
 const { rateLimit } = require("express-rate-limit");
 const { sendVerificationEmail, createVerificationToken } = require("../services/verificationEmail");
 const {
@@ -26,6 +28,64 @@ const authLimiter = rateLimit({
 const asyncRoute = fn => (req, res, next) => {
     Promise.resolve(fn(req, res, next)).catch(next);
 };
+
+// Configure remembered session after successful auth
+async function configureRememberedLogin(req, res, user) {
+    const existingToken = readRememberCookie(req);
+
+    // Revoke previous session
+    if (existingToken) {
+        await revokeRememberedSession(existingToken);
+    }
+
+    clearRememberCookie(res);
+
+    // Enable remembered session
+    if (req.body?.rememberMe !== true) {
+        return;
+    }
+
+    //Get token hash and exppiration date
+    const { token, expiresAt } = await createRememberedSession(user);
+    setRememberCookie(res, token, expiresAt);
+}
+
+// Reject cookies from unapproved sources
+function requireTrustedOrigin(req, res, next) {
+    const defaults = process.env.NODE_ENV === "production" ? "" : "http://localhost:5173,http://127.0.0.1:5173"; // Determine trusted origins, allow localhost for dev
+
+    // Read FRONTEND_ORIGINS/assign default data if need
+    const allowedOrigins = (process.env.FRONTEND_ORIGINS ?? defaults)
+        .split(",") // Convert string to array
+        .map(origin => origin.trim()) // Remove whitespace
+        .filter(Boolean); // Remove empty strings
+
+    // Reject session restoration if no/not approved origin
+    if (allowedOrigins.length === 0) {
+        return res.status(503).json({
+            error: "Session restoration is not configured."
+        });
+    }
+
+    // Reject requests with no/not approved origin
+    const origin = req.get("Origin");
+    if (!origin || !allowedOrigins.includes(origin)) {
+        return res.status(403).json({
+            error: "Untrusted request origin."
+        });
+    }
+
+    next();
+}
+
+const {
+    createRememberedSession,
+    rotateRememberedSession,
+    revokeRememberedSession,
+    setRememberCookie,
+    clearRememberCookie,
+    readRememberCookie
+} = require("../services/rememberedSessions");
 
 router.post("/verify-email", authLimiter, asyncRoute(async (req, res) => {
     const token = req.body?.token;
@@ -377,6 +437,192 @@ router.post("/reset-password", authLimiter, asyncRoute(async (req, res) => {
     });
 }));
 
+router.post("/google", authLimiter, asyncRoute(async (req, res) => {
+    const credential = req.body?.credential;
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+        console.error("Google sign-in unavailable: JWT_SECRET is missing");
+        return res.status(503).json({
+            error: "Authentication is temporarily unavailable."
+        });
+    }
+
+    if (!clientId) {
+        console.error("Google sign-in is not configured: missing GOOGLE_CLIENT_ID");
+        return res.status(503).json({ error: "Google sign-in is unavailable." });
+    }
+
+    if (
+        typeof credential !== "string" ||
+        credential.length < 100 ||
+        credential.length > 16384 ||
+        credential.split(".").length !== 3
+    ) {
+        return res.status(400).json({ error: "Invalid Google credential." });
+    }
+
+    var profile;
+    try {
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: clientId
+        });
+        profile = ticket.getPayload();
+    } catch (error) {
+        return res.status(401).json({ error: "Google sign-in could not be verified." });
+    }
+
+    if (
+        !profile ||
+        typeof profile.sub !== "string" ||
+        profile.sub.length < 1 ||
+        profile.sub.length > 255 ||
+        typeof profile.email !== "string" ||
+        profile.email_verified !== true
+    ) {
+        return res.status(401).json({ error: "Google account verification failed." });
+    }
+
+    const googleSub = profile.sub;
+    const email = profile.email.trim().toLowerCase();
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(401).json({ error: "Google did not provide a valid email." });
+    }
+
+    var user = await User.findOne({ googleSub });
+    var created = false;
+    if (!user) {
+        const existing = await User.findOne({ email }).select("+googleSub");
+
+        if (existing) {
+            if (!existing.isActive) {
+                return res.status(403).json({ error: "This account is disabled." });
+            }
+
+            if (!existing.emailVerifiedAt) {
+                return res.status(403).json({error: "Verify your existing account before linking Google"})
+            }
+
+            if (existing.googleSub) {
+                return res.status(409).json({
+                    error: "This account is already linked to a different Google account."
+                });
+            }
+
+            const emailDomain = email.split("@")[1];
+            const hostedDomain = typeof profile.hd === "string" ? profile.hd.trim().toLowerCase() : "";
+            const googleControlsEmail = emailDomain === "gmail.com" ||
+                (hostedDomain.length > 0 && hostedDomain === emailDomain);
+            if (!googleControlsEmail) {
+                return res.status(409).json({
+                    error: "An account with this email already exists. Sign in with your password to connect Google securely."
+                });
+            }
+
+            try {
+                user = await User.findOneAndUpdate(
+                    {
+                        _id: existing._id,
+                        $or: [
+                            { googleSub: { $exists: false } },
+                            { googleSub: null }
+                        ]
+                    },
+                    {
+                        $set: {
+                            googleSub,
+                            emailVerifiedAt: existing.emailVerifiedAt || new Date()
+                        },
+                        $unset: {
+                            emailVerificationTokenHash: "",
+                            emailVerificationExpiresAt: "",
+                            emailVerificationSentAt: ""
+                        }
+                    },
+                    { new: true, runValidators: true }
+                );
+            } catch (error) {
+                if (error?.code !== 11000) throw error;
+                user = await User.findOne({ googleSub });
+            }
+            if (!user) {
+                user = await User.findOne({ googleSub });
+            }
+            if (!user) {
+                return res.status(409).json({
+                    error: "Account linking changed during sign-in. Please try again."
+                });
+            }
+        } else {
+            const profileName = typeof profile.name === "string"
+                ? profile.name
+                : (typeof profile.given_name === "string" ? profile.given_name : "Student");
+            const name = profileName.trim().slice(0, 100) || "Student";
+
+            try {
+                user = await User.create({
+                    googleSub,
+                    name,
+                    email,
+                    role: "student",
+                    isActive: true,
+                    emailVerificationRequired: false,
+                    emailVerifiedAt: new Date()
+                });
+                created = true;
+            } catch (error) {
+                if (error?.code !== 11000) throw error;
+                user = await User.findOne({ googleSub });
+                if (!user) {
+                    return res.status(409).json({
+                        error: "Another account was registered during sign-in. Please try again."
+                    });
+                }
+            }
+        }
+    }
+
+    if (!user.isActive) {
+        return res.status(403).json({ error: "This account is disabled." });
+    }
+
+    if (user.emailVerificationRequired && !user.emailVerifiedAt) {
+        return res.status(403).json({
+            error: "Please verify your email address before logging in.",
+            requiresEmailVerification: true
+        });
+    }
+
+    if (user.role === "student") {
+        await StudentProgress.findOneAndUpdate(
+            { studentId: user._id },
+            { $setOnInsert: { studentId: user._id } },
+            { upsert: true, new: true, setDefaultsOnInsert: true }
+        );
+    }
+
+    // Configure remember 30 day login
+    await configureRememberedLogin(req, res, user);
+
+    const token = jwt.sign(
+        { userId: user._id.toString(), tokenVersion: user.tokenVersion ?? 0 },
+        secret,
+        { expiresIn: "1d" }
+    );
+
+    return res.status(created ? 201 : 200).json({
+        message: created ? "Account created with Google" : "Login successful",
+        token,
+        user: {
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role
+        }
+    });
+}));
+
 router.post("/login", authLimiter, asyncRoute(async (req, res) => {
     const { email, password } = req.body ?? {};
     if (
@@ -396,6 +642,10 @@ router.post("/login", authLimiter, asyncRoute(async (req, res) => {
         return res.status(401).json({
             error: "Invalid email or password"
         });
+    }
+
+    if (typeof user.passwordHash !== "string") {
+        return res.status(401).json({ error: "Invalid email or password" });
     }
 
     const passwordMatches = await bcrypt.compare(
@@ -420,6 +670,9 @@ router.post("/login", authLimiter, asyncRoute(async (req, res) => {
         throw new Error("JWT_SECRET is not configured");
     }
 
+    // Configure remember 30 day login
+    await configureRememberedLogin(req, res, user);
+
     const token = jwt.sign(
         {
             userId: user._id.toString(),
@@ -440,6 +693,111 @@ router.post("/login", authLimiter, asyncRoute(async (req, res) => {
         }
     });
 }));
+
+// Restore session via remembered cookie
+router.post(
+    "/refresh",
+    requireTrustedOrigin,
+    asyncRoute(async (req, res) => {
+        res.set("Cache-Control", "no-store");
+
+        const refreshToken = readRememberCookie(req);
+        if (!refreshToken) {
+            clearRememberCookie(res);
+
+            return res.status(401).json({
+                error: "No remembered session."
+            });
+        }
+
+        // Automically consume/replace refresh token
+        const session = await rotateRememberedSession(refreshToken);
+        if (!session) {
+            clearRememberCookie(res);
+
+            return res.status(401).json({
+                error: "Remembered session expired or invalid."
+            });
+        }
+
+        // Find account associated with session
+        const user = await User.findById(session.userId);
+        const validUser =
+            user &&
+            user.isActive &&
+            (!user.emailVerificationRequired ||
+                user.emailVerifiedAt) &&
+            (user.tokenVersion ?? 0) === session.tokenVersion;
+
+        if (!validUser) {
+            // Revoke newly rotated token
+            await revokeRememberedSession(session.token);
+            clearRememberCookie(res);
+
+            return res.status(401).json({
+                error: "Remembered session is no longer valid."
+            });
+        }
+
+        const secret = process.env.JWT_SECRET;
+        if (!secret) {
+            await revokeRememberedSession(session.token);
+            clearRememberCookie(res);
+
+            return res.status(503).json({
+                error: "Authentication is temporarily unavailable."
+            });
+        }
+
+        // Create fresh short lived access token
+        const token = jwt.sign(
+            {
+                userId: user._id.toString(),
+                tokenVersion: user.tokenVersion ?? 0
+            },
+            secret,
+            { expiresIn: "1d" }
+        );
+
+        // Preserve 30 day expiration date
+        setRememberCookie(
+            res,
+            session.token,
+            session.expiresAt
+        );
+
+        return res.json({
+            message: "Session restored successfully",
+            token,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
+        });
+    })
+);
+
+// Revoke remembered session/refresh cookie
+router.post(
+    "/logout",
+    requireTrustedOrigin,
+    asyncRoute(async (req, res) => {
+        res.set("Cache-Control", "no-store");
+
+        const token = readRememberCookie(req);
+        if (token) {
+            await revokeRememberedSession(token);
+        }
+
+        clearRememberCookie(res);
+
+        return res.json({
+            message: "Logged out successfully"
+        });
+    })
+);
 
 router.get("/me", authenticateToken, asyncRoute(async (req, res) => {
     var progress = null;

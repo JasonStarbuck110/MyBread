@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { gradeLesson } from './progress'
 import '../quiz.css'
 
-export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, progress, walletStatus, onRetryWallet, onResult, onMiniComplete, onBack }) {
+
+export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, progress, walletStatus, onRetryWallet, onResult, onMiniComplete, onBack, onRetry}) {
   const [phase, setPhase] = useState('reading')
   const [choice, setChoice] = useState(null)
   const [answers, setAnswers] = useState({})
@@ -15,20 +16,27 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, pr
   const questions = lesson.questions || []
   const pass = lesson.passingCorrect || Math.ceil(questions.length * 0.8)
   const goTop = () => window.scrollTo(0, 0)
-  const finish = () => {
-    const selected = questions.map((_, i) => answers[i])
-    if (selected.some(answer => !Number.isInteger(answer))) return
-    try {
-      const outcome = gradeLesson(lesson, selected, progress)
-      setSubmittedAnswers(selected)
-      setResult(outcome)
-      Promise.resolve(onResult(lesson.id, outcome, selected)).catch(err => {
-        setError(err.message || 'Could not process lesson completion')
-      })
-      setError('')
-      goTop()
-    } catch (err) { setError(err.message || 'Could not grade quiz') }
+
+const finish = async () => {
+  const selected = questions.map((_, i) => answers[i])
+  if (selected.some(answer => !Number.isInteger(answer))) {
+    return
   }
+
+  setError('')
+
+  try {
+    const outcome = gradeLesson(lesson, selected, progress)
+    await onResult(lesson.id, selected)
+
+    setSubmittedAnswers(selected)
+    setResult(outcome)
+    goTop()
+  } catch (err) {
+    setError(err.message || 'Could not submit quiz')
+  }
+}
+
 
   const finishMini = () => {
     if (check && !correct) return
@@ -104,7 +112,23 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, pr
           <p key={q.id || i}>
           <strong>{i + 1}. {answers[i] === q.correct ? 'Correct' : 'Incorrect'}.</strong> 
           {q.explanation || `Correct answer: ${q.answers[q.correct]}`}</p>)}</div>
-          <button className="q-primary-button" onClick={result.passed ? onBack : () => { setAnswers({}); setResult(null); setSubmittedAnswers(null); setError('') }}>{result.passed ? 'Back to modules' : 'Retry quiz'}</button>
+          <button
+            className="q-primary-button"
+            onClick={
+              result.passed
+                ? onBack
+                : () => {
+                    onRetry?.()
+                    setAnswers({})
+                    setResult(null)
+                    setSubmittedAnswers(null)
+                    setError('')
+                    goTop()
+                  }
+            }
+          >
+            {result.passed ? 'Back to modules' : 'Retry quiz'}
+          </button>
       </section> : <section className="q-question-card">
         <div className="q-question-heading">
           <p className="q-kicker">Module {lesson.id} quiz · {pass}/{questions.length} to pass</p>

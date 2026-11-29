@@ -19,7 +19,13 @@ const userSchema = new mongoose.Schema(
 
         passwordHash: {
             type: String,
-            required: true,
+            required: function () { return !this.googleSub; },
+            select: false
+        },
+
+        googleSub: {
+            type: String,
+            trim: true,
             select: false
         },
 
@@ -85,5 +91,10 @@ const userSchema = new mongoose.Schema(
         collection: "users"
     }
 );
+
+userSchema.index({ googleSub: 1 }, {
+    unique: true,
+    partialFilterExpression: { googleSub: { $type: "string" } }
+});
 
 module.exports = mongoose.model("User", userSchema);

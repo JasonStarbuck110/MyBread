@@ -68,7 +68,8 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
   const localMatches = localSymbols.filter(t =>
     t.includes(query.trim().toUpperCase()) || stockInfo(t).name.toLowerCase().includes(query.trim().toLowerCase()))
   const matchMap = new Map(localMatches.map(symbol => [symbol, {symbol, name: stockInfo(symbol).name}]))
-  for (const item of remoteResults) if (!matchMap.has(item.symbol)) matchMap.set(item.symbol, item)
+  for (const item of remoteResults)
+    if (!matchMap.has(item.symbol)) matchMap.set(item.symbol, item)
 
   const matches = [...matchMap.values()].slice(0, 30)
   const pickStock = symbol => { setDetailSymbol(symbol); setTicker(symbol); setMsg(null) }

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import logo from '../assets/logo.png'
 import './login.css'
 
@@ -21,18 +21,84 @@ function CheckCircle() {
   )
 }
 
-function GoogleLogo() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-    </svg>
-  )
+// Google Identity Services renders its own button; the token is then sent to MyBread.
+function GoogleSignInButton({ onCredential, onError, isSignup }) {
+  const containerRef = useRef(null)
+  const credentialRef = useRef(onCredential)
+  const errorRef = useRef(onError)
+  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
+
+  useEffect(() => { credentialRef.current = onCredential }, [onCredential])
+  useEffect(() => { errorRef.current = onError }, [onError])
+
+  useEffect(() => {
+    if (!clientId) return undefined
+    var active = true
+    const src = 'https://accounts.google.com/gsi/client'
+
+    const renderGoogle = () => {
+      if (!active || !containerRef.current || !window.google?.accounts?.id) return
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        ux_mode: 'popup',
+        auto_select: false,
+        callback: ({ credential }) => {
+          if (!active) return
+          if (!credential) {
+            errorRef.current('Google did not return a sign-in credential.')
+            return
+          }
+          credentialRef.current(credential)
+        }
+      })
+      containerRef.current.replaceChildren()
+      window.google.accounts.id.renderButton(containerRef.current, {
+        theme: 'outline',
+        size: 'large',
+        shape: 'pill',
+        text: isSignup ? 'signup_with' : 'signin_with',
+        width: 360
+      })
+    }
+
+    const onLoad = () => renderGoogle()
+    const onErrorLoading = () => {
+      if (active) errorRef.current('Could not load Google Sign-In. Try again or use your email.')
+    }
+
+    var script = document.querySelector('script[data-mybread-google-signin]') ||
+      document.querySelector(`script[src="${src}"]`)
+    if (!script) {
+      script = document.createElement('script')
+      script.src = src
+      script.async = true
+      script.defer = true
+      script.dataset.mybreadGoogleSignin = 'true'
+      document.head.appendChild(script)
+    }
+
+    script.addEventListener('load', onLoad)
+    script.addEventListener('error', onErrorLoading)
+
+    if (window.google?.accounts?.id) {
+      renderGoogle()
+    }
+
+    return () => {
+      active = false
+      script.removeEventListener('load', onLoad)
+      script.removeEventListener('error', onErrorLoading)
+    }
+  }, [clientId, isSignup])
+
+  if (!clientId) {
+    return <p className="form-error">Google sign-in is not configured for this frontend.</p>
+  }
+  return <div ref={containerRef} className="google-gis-button" />
 }
 
-export default function Login({ onLogin, onSignup }) {
+export default function Login({ onLogin, onSignup, onGoogleLogin }) {
+  const [rememberMe, setRememberMe] = useState(false)
   const [resending, setResending] = useState(false)
   const [pendingEmail, setPendingEmail] = useState('')
   const [resendMessage, setResendMessage] = useState('')
@@ -42,6 +108,7 @@ export default function Login({ onLogin, onSignup }) {
   const [mode, setMode] = useState('login') // 'login', 'signup' or 'forgot'
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const googleSubmittingRef = useRef(false)
   const signup = mode === 'signup'
   const forgot = mode === 'forgot'
   const [resetSentTo, setResetSentTo] = useState('')
@@ -51,6 +118,9 @@ export default function Login({ onLogin, onSignup }) {
     setPwLen(0)
     setError('')
     setResetSentTo('')
+
+    if (next !== 'login') setRememberMe(false)
+
     setMode(next)
   }
 
@@ -111,7 +181,7 @@ export default function Login({ onLogin, onSignup }) {
         setPendingEmail(email)
         setMode('verification')
       } else {
-        await onLogin({ email, password })
+        await onLogin({email, password, rememberMe})
       }
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.')
@@ -157,8 +227,21 @@ export default function Login({ onLogin, onSignup }) {
     }
   }
 
-  // No Google auth exists on the backend yet, so this is visual-only for now.
-  const googleClick = () => setError("Google sign-in isn't available yet.")
+  const handleGoogleCredential = async (credential) => {
+    if (submitting || googleSubmittingRef.current) return
+    googleSubmittingRef.current = true
+    setError('')
+    setSubmitting(true)
+    try {
+      // Pass google creds
+      await onGoogleLogin(credential, !signup && rememberMe)
+    } catch (err) {
+      setError(err.message || 'Google sign-in failed. Please try again.')
+    } finally {
+      googleSubmittingRef.current = false
+      setSubmitting(false)
+    }
+  }
 
   return (
     <div className="mybread-sign-in">
@@ -300,9 +383,14 @@ export default function Login({ onLogin, onSignup }) {
 
               {!signup && (
                 <div className="form-options">
-                  {/* Visual-only: the backend doesn't support a longer session yet. */}
+                  {/* Allow request for 30 day session */}
                   <label className="remember-for-days">
-                    <input type="checkbox" name="remember" />
+                    <input
+                      type="checkbox"
+                      name="remember"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                    />
                     <span>Remember for 30 days</span>
                   </label>
                   <button type="button" className="text-link" onClick={() => goTo('forgot')}>Forgot password?</button>
@@ -315,10 +403,13 @@ export default function Login({ onLogin, onSignup }) {
                 {submitting ? (signup ? 'Creating account…' : 'Signing in…') : (signup ? 'Get Started' : 'Sign in')}
               </button>
 
-              <button type="button" className="sign-in-with-google" onClick={googleClick}>
-                <GoogleLogo />
-                <span>{signup ? 'Sign up with Google' : 'Sign in with Google'}</span>
-              </button>
+              <div className="google-login-area">
+                <GoogleSignInButton
+                  onCredential={handleGoogleCredential}
+                  onError={setError}
+                  isSignup={signup}
+                />
+              </div>
 
               <p className="create-account">
                 <span className="account-question">{signup ? 'Already have an account?' : "Don't have an account?"}</span>

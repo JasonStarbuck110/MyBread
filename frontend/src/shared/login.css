@@ -519,3 +519,13 @@
   .mybread-sign-in .sign-in-heading { margin-bottom: 32px; }
   .mybread-sign-in .form-options { flex-wrap: wrap; }
 }
+/* The official Google Identity Services button, centered in the existing form. */
+.mybread-sign-in .google-login-area {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: calc(16 * var(--k));
+  min-height: 44px;
+  max-width: 100%;
+}
+.mybread-sign-in .google-gis-button { max-width: 100%; }
