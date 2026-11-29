@@ -18,6 +18,7 @@ import { fetchPortfolio, creditModuleReward, syncMiniRewards } from './tradingAp
 import { useLinks } from '../shared/useLinks'
 import logo from '../assets/logo.png'
 import './student.css'
+import './studentLayout.css'
 import { fetchLearningProgress, submitLessonAttempt, completeMiniLesson, abandonLessonAttempt } from './learningApi'
 import { fetchAssignedLessons, syncAssignmentRewards } from './assignmentApi'
 
@@ -524,7 +525,7 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
   )
 
   return (
-    <div className="shell">
+    <div className="shell student-layout">
       <aside className="side">
         <div className="brand">
           <img src={logo} alt="" />

@@ -1,0 +1,122 @@
+.student-layout {
+  grid-template-columns: 264px 1fr;
+  font-family: 'Inter', Helvetica, Arial, sans-serif;
+}
+
+.student-layout .side {
+  gap: 0;
+  padding: 40px 24px 64px;
+  overflow-y: auto;
+  background: #153d31;
+  color: #eaf0df;
+}
+
+.student-layout .brand {
+  gap: 12px;
+  margin-bottom: 64px;
+  padding: 0 8px;
+  color: #f5e8d3;
+  font-family: inherit;
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -1.25px;
+  line-height: 40px;
+}
+
+.student-layout .brand img {
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.student-layout .side nav {
+  gap: 8px;
+}
+
+.student-layout .nav {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 52px;
+  padding: 0 0 0 20px;
+  border-radius: 6px;
+  color: #eaf0df;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.student-layout .nav:hover {
+  background: rgba(234, 240, 223, 0.08);
+}
+
+.student-layout .nav.on {
+  background: linear-gradient(to bottom right, #f4de9d 0%, #dcecab 50%, #9fceb5 100%);
+  color: #244637;
+  font-weight: 600;
+}
+
+.student-layout .side-bottom {
+  position: relative;
+  padding-top: 14px;
+  border-top: 0;
+}
+
+.student-layout .side-bottom::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: rgba(234, 240, 223, 0.2);
+}
+
+.student-layout .side :focus-visible {
+  outline-color: #f4de9d;
+}
+
+.student-layout .main {
+  padding: 50px 32px;
+  background: #f5f5ec;
+}
+
+@media (max-width: 800px) {
+  .student-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .student-layout .side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .student-layout .brand {
+    flex: 1 0 100%;
+    justify-content: center;
+    margin-bottom: 0;
+    font-size: 20px;
+    letter-spacing: -0.8px;
+  }
+
+  .student-layout .nav {
+    width: auto;
+    height: 40px;
+    padding: 0 14px;
+  }
+
+  .student-layout .side-bottom {
+    margin: 0 0 0 auto;
+    padding-top: 0;
+  }
+
+  .student-layout .side-bottom::before {
+    display: none;
+  }
+
+  .student-layout .main {
+    padding: 24px 16px;
+  }
+}

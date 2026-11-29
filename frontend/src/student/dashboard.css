@@ -1,0 +1,376 @@
+.dash {
+  --dash-ink: #244637;
+  --dash-muted: #626e60;
+  --dash-card: #fffefa;
+  --dash-border: #e1e5d9;
+  --dash-well: #f7f8f2;
+  --dash-mint: #b9d8ae;
+  --dash-gradient: linear-gradient(
+    to bottom right,
+    #f4de9d 0%,
+    #dcecab 50%,
+    #9fceb5 100%
+  );
+  --dash-button: linear-gradient(90deg, #3d6b4d 0%, #2c523e 55%, #1c3d32 100%);
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: 'Inter', Helvetica, Arial, sans-serif;
+  color: var(--dash-ink);
+}
+
+.dash :where(h1, h2, h3, p) {
+  margin: 0;
+}
+
+.dash :where(h1, h2, h3) {
+  color: var(--dash-ink);
+}
+
+/* Header */
+.dash-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  min-height: 100px;
+  margin-bottom: -4px;
+}
+
+.dash-header-text {
+  margin-top: 34px;
+}
+
+.dash-header > .dash-btn {
+  margin-top: 28px;
+}
+
+.dash-greeting {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(2rem, 3.4vw, 2.875rem);
+  font-weight: 400;
+  line-height: 1.26;
+  letter-spacing: 0;
+}
+
+.dash-classes {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--dash-muted);
+}
+
+/* Buttons */
+.dash-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  min-width: 144px;
+  padding: 0 32px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--dash-button);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dash-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.dash-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dash-btn-outline {
+  height: 48px;
+  min-width: 156px;
+  padding: 0 28px;
+  background: transparent;
+  border-color: #345940;
+  color: #345940;
+}
+
+.dash-btn-small {
+  height: 36px;
+  min-width: 0;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+/* Learning progress hero */
+.dash-hero {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 280px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--dash-gradient);
+}
+
+.dash-hero-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 38px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.dash-hero-title {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.215;
+  letter-spacing: 0;
+}
+
+.dash-hero-text {
+  max-width: 640px;
+  margin: 20px 0 42px;
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.dash-hero-body .dash-btn {
+  min-width: 204px;
+}
+
+/* Right-hand mint panel with the diagonal split */
+.dash-hero-side {
+  position: relative;
+  flex: 0 0 376px;
+  display: grid;
+  place-items: center;
+  padding: 0 0 8px 26px;
+}
+
+.dash-hero-side::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--dash-mint);
+  clip-path: polygon(86px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.dash-hero-side::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  width: 89px;
+  background: rgba(36, 70, 55, 0.22);
+  clip-path: polygon(86px 0, 89px 0, 3px 100%, 0 100%);
+}
+
+/* Level ring, restyled for the dashboard */
+.dash-hero .ring {
+  position: relative;
+  z-index: 1;
+  width: 161px;
+  height: 161px;
+  color: var(--dash-ink);
+}
+
+.dash-hero .ring-track {
+  stroke: rgba(36, 70, 55, 0.18);
+  stroke-width: 6;
+}
+
+.dash-hero .ring-fill {
+  stroke: var(--dash-ink);
+  stroke-width: 6;
+}
+
+.dash-hero .ring-level {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 60px;
+  line-height: 64px;
+}
+
+.dash-hero .ring-sub {
+  font-size: 14px;
+  line-height: 24px;
+  opacity: 1;
+}
+
+/* Cards */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.dash-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 240px;
+  padding: 23px 28px;
+  border: 1px solid var(--dash-border);
+  border-radius: 8px;
+  background: var(--dash-card);
+}
+
+.dash-card-title {
+  margin-bottom: 22px;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.dash-empty {
+  display: flex;
+  align-items: center;
+  min-height: 80px;
+  padding: 0 24px;
+  border-radius: 4px;
+  background: var(--dash-well);
+  color: var(--dash-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.dash-empty-center {
+  min-height: 136px;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Portfolio */
+.dash-portfolio-value {
+  margin-top: -10px;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 54px;
+}
+
+.dash-portfolio-cash {
+  margin: 8px 0 16px;
+  color: var(--dash-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.dash-portfolio-value + .dash-portfolio-cash + .dash-btn {
+  align-self: flex-start;
+}
+
+/* Assigned */
+.dash-assigned {
+  min-height: 184px;
+}
+
+.dash-error {
+  padding: 12px 16px;
+  border-radius: 4px;
+  background: #f8e6e1;
+  color: #9a3b2e;
+}
+
+.dash-assign-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-assign-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-radius: 4px;
+  background: var(--dash-well);
+}
+
+.dash-assign-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--dash-muted);
+  overflow-wrap: anywhere;
+}
+
+.dash-assign-info strong {
+  color: var(--dash-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.dash-assign-status {
+  color: var(--dash-ink);
+  font-weight: 500;
+}
+
+/* Smaller screens */
+@media (max-width: 960px) {
+  .dash-hero {
+    flex-direction: column;
+  }
+
+  .dash-hero-side {
+    flex-basis: auto;
+    min-height: 240px;
+    padding: 20px 0 0;
+  }
+
+  .dash-hero-side::before {
+    clip-path: polygon(0 40px, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .dash-hero-side::after {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dash-header {
+    min-height: 0;
+    margin-bottom: 0;
+  }
+
+  .dash-header-text,
+  .dash-header > .dash-btn {
+    margin-top: 0;
+  }
+
+  .dash-hero-text {
+    margin-bottom: 24px;
+  }
+
+  .dash-hero-body {
+    padding: 28px 20px;
+  }
+
+  .dash-card {
+    padding: 20px;
+  }
+
+  .dash-assign-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
