@@ -40,6 +40,8 @@ app.use("/api", (req, res, next) => {
         path === "/classes" ||
         path.startsWith("/assignments/") ||
         path === "/assignments" ||
+        path === "/links" ||
+        path.startsWith("/links/") ||
         path.startsWith("/learning/") ||
         path.startsWith("/teacher/reports/") ||
         path.startsWith("/student/") ||
@@ -55,6 +57,7 @@ app.use("/api", (req, res, next) => {
 
 //Redirect requests depending on request path
 app.use("/api/assignments", require("./routes/assignments"));
+app.use("/api/links", require("./routes/links")); // Share links to all students
 app.use("/api/student", require("./routes/studentTrading"));
 app.use("/api/auth", authRoutes); //Register /api/auth route
 app.use("/api/learning", learningRoutes); //Register curriculum routes

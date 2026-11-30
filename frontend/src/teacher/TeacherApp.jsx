@@ -130,7 +130,7 @@ export default function TeacherApp({ user, token, onLogout }) {
             classesError={classesError}
           />
         )}
-        {page === 'links' && <Links />}
+        {page === 'links' && <Links token={token}/>}
       </main>
       <div className={'t-overlay' + (student ? ' t-open' : '')} onClick={closeStudent} />
       <div className={'t-drawer' + (student ? ' t-open' : '')} role="dialog" aria-label="Student details" aria-hidden={!student}>

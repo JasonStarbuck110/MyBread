@@ -1,23 +1,42 @@
 import { useState } from 'react'
 import { useLinks, linkKind } from '../../shared/useLinks'
 
-export default function Links() {
-  const [links, setLinks] = useLinks()
+export default function Links({token}) {
+  const [links, addLink, removeLink, linksError, loading] = useLinks(token)
   const blank = { title: '', url: '' }
   const [form, setForm] = useState(blank)
   const [err, setErr] = useState('')
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
 
-  const add = (e) => {
+  const add = async (e) => {
     e.preventDefault()
+
     var url = form.url.trim()
     if (!/^https?:\/\//i.test(url)) url = 'https://' + url
+
     var host = ''
-    try { host = new URL(url).hostname.replace(/^www\./, '') } catch { /* handled below */ }
-    if (!host.includes('.')) return setErr('Enter a valid web address, like https://www.investor.gov')
-    setLinks([...links, { id: Date.now(), title: form.title.trim() || host, url }])
-    setForm(blank)
-    setErr('')
+    try {
+      host = new URL(url).hostname.replace(/^www\./, '')
+    } catch {
+      //
+    }
+
+    if (!host.includes('.')) {
+      setErr('Enter a valid web address, like https://www.investor.gov')
+      return
+    }
+
+    try {
+      await addLink({
+        title: form.title.trim() || host,
+        url
+      })
+
+      setForm(blank)
+      setErr('')
+    } catch (error) {
+      setErr(error.message)
+    }
   }
 
   return (
@@ -29,7 +48,10 @@ export default function Links() {
         </div>
       </div>
       <div className="t-card">
-        <h2>Links students can see</h2>
+        {loading && <p role="status">Loading links...</p>}
+        {linksError && (
+          <p className="t-red" role="alert">{linksError}</p>
+        )}
         {links.length === 0 && <div className="t-nothing-here">No links yet. Add one below.</div>}
         {links.map((l) => (
           <div className="t-row" key={l.id}>
@@ -37,7 +59,19 @@ export default function Links() {
               <a className="t-link" href={l.url} target="_blank" rel="noopener noreferrer">{l.title}</a>
               <div className="t-row-subtitle">{linkKind(l.url)}</div>
             </div>
-            <button className="t-btn t-btn-outline t-btn-small" onClick={() => setLinks(links.filter((x) => x.id !== l.id))}>Remove</button>
+            <button
+              className="t-btn t-btn-outline t-btn-small"
+              onClick={async () => {
+                try {
+                  await removeLink(l.id)
+                  setErr('')
+                } catch (error) {
+                  setErr(error.message)
+                }
+              }}
+            >
+              Remove
+            </button>
           </div>
         ))}
       </div>
