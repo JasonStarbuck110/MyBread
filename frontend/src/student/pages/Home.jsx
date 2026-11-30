@@ -38,7 +38,7 @@ export default function Home({
 		<div className="dash">
 			<header className="dash-header">
 				<div className="dash-header-text">
-					<h1 className="dash-greeting">Good to see you, {user.name}</h1>
+					<h1 className="dash-greeting">Good to see you, {user.name?.trim().split(/\s+/)[0] || 'Student'}</h1>
 					{classNames && <p className="dash-classes">{classNames}</p>}
 				</div>
 				<button type="button" className="dash-btn" onClick={onJoin}>

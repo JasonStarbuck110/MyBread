@@ -60,7 +60,6 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
   const [lessonTarget, setLessonTarget] = useState({ mode: 'mini', sectionIndex: 0 })
   const [walletRewardStatus, setWalletRewardStatus] = useState({})
 
-
   const requestNavigation = (destination) => {
     if (
       page === 'quiz' &&
@@ -121,8 +120,30 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
     }
   }
 
+  // Dismiss notifications for mini-lessons
   useEffect(() => {
-    let cancelled = false
+    if (!miniRewardNotice.startsWith('Mini-lesson rewards:')) return
+
+    const timer = setTimeout(() => {
+      setMiniRewardNotice('')
+    }, 5000)
+
+    return () => clearTimeout(timer)
+  }, [miniRewardNotice])
+
+  // Dismiss notifications for assignments
+  useEffect(() => {
+    if (!assignmentRewardNotice.startsWith('Assignment rewards:')) return
+
+    const timer = setTimeout(() => {
+      setAssignmentRewardNotice('')
+    }, 5000)
+
+    return () => clearTimeout(timer)
+  }, [assignmentRewardNotice])
+
+  useEffect(() => {
+    var cancelled = false
 
     const loadServerProgress = async () => {
       setProgressLoading(true)
