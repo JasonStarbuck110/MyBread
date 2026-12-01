@@ -90,6 +90,10 @@ export default {
             {
               "title": "SEC Investor.gov — Stocks",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"
+            },
+            {
+              "title": "What is Risk?",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/what-risk"
             }
           ]
         }
@@ -158,6 +162,14 @@ export default {
             {
               "title": "SEC Investor.gov — Stocks",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"
+            },
+            {
+              "title": "Tickers",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/glossary/ticker?utm_source=chatgpt.com"
+            },
+            {
+              "title": "Closing Prices",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/glossary/closing-price?utm_source=chatgpt.com"
             }
           ]
         }

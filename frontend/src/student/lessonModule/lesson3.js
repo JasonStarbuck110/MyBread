@@ -13,7 +13,7 @@ export default {
           "title": "3.1 — Individual Stocks",
           "reading": [
             "Buying individual stocks lets you choose specific businesses to own. Investors may choose companies whose products, management, or future opportunities they understand and believe in.",
-            "That freedom comes with concentration risk. If all your simulated money is invested in one company and its price falls 50%, your portfolio may lose half its value. A single company can suffer from a failed product, rising costs, or competition even when the broader economy performs well.",
+            "That freedom comes with concentration risk. If all your money is invested in one company and its price falls 50%, your portfolio may lose half its value. A single company can suffer from a failed product, rising costs, or competition even when the broader economy performs well.",
             "A company can be successful while its shares are a disappointing investment if investors paid too much for expected future growth. Studying revenue, profits, debt, and competitive position can inform a decision but cannot eliminate uncertainty.",
             "In MyBread, compare the effect of a single stock falling with a portfolio containing several unrelated holdings.",
             "Key takeaway: Individual stocks offer targeted ownership but expose you to company-specific losses."
@@ -22,6 +22,10 @@ export default {
             {
               "title": "SEC Investor.gov — Stocks",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"
+            },
+            {
+              "title": "What is Risk?",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/what-risk"
             }
           ]
         }
@@ -56,6 +60,10 @@ export default {
             {
               "title": "SEC Investor.gov — Investment Products",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products"
+            },
+            {
+              "title": "What are Bonds?",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds"
             }
           ]
         }
@@ -88,8 +96,12 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Mutual Funds",
+              "title": "Mutual Funds",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-funds-etfs/mutual-funds"
+            },
+            {
+              "title": "Exchange-Traded Funds",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-2"
             }
           ]
         }
@@ -124,6 +136,10 @@ export default {
             {
               "title": "SEC Investor.gov — Mutual Funds",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-funds-etfs/mutual-funds"
+            },
+            {
+              "title": "Index Funds",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-4"
             }
           ]
         }
@@ -156,8 +172,12 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC — Beginners’ Guide to Asset Allocation",
+              "title": "Beginners’ Guide to Asset Allocation, Diversification, and Rebalancing",
               "url": "https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset"
+            },
+            {
+              "title": "Invest for your Goals",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/invest-your-goals"
             }
           ]
         }

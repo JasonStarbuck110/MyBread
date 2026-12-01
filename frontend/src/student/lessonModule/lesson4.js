@@ -88,8 +88,12 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC — Beginners’ Guide to Asset Allocation",
+              "title": "Beginners’ Guide to Asset Allocation",
               "url": "https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset"
+            },
+            {
+              "title": "Diversify Your Investments",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/diversify-your-investments"
             }
           ]
         }
@@ -122,8 +126,12 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC — Beginners’ Guide to Asset Allocation",
+              "title": "Beginners’ Guide to Asset Allocation",
               "url": "https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset"
+            },
+            {
+              "title": "Small Savings Add Up to Big Money",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/small-savings-add-big-money"
             }
           ]
         }
@@ -158,6 +166,10 @@ export default {
             {
               "title": "SEC Investor.gov — Save and Invest",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest"
+            },
+            {
+              "title": "Types of Fraud",
+              "url": "https://www.investor.gov/protect-your-investments/fraud/types-fraud"
             }
           ]
         }

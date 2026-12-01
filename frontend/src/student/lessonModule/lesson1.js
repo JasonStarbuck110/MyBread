@@ -19,8 +19,8 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Save and Invest",
-              "url": "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest"
+              "title": "Introduction to Investing",
+              "url": "https://www.investor.gov/introduction-investing"
             }
           ]
         }
@@ -53,8 +53,16 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Save and Invest",
-              "url": "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest"
+              "title": "SEC Investor.gov Save for a Rainy Day",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/save-rainy-day"
+            },
+            {
+              "title": "What is Risk?",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/what-risk"
+            },
+            {
+              "title": "Pay Off Credit Cards or Other High Interest Debt",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/pay-credit-cards-or-other-high-interest"
             }
           ]
         }
@@ -86,8 +94,12 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC — Beginners’ Guide to Asset Allocation, Diversification, and Rebalancing",
+              "title": "Beginners Guide to Asset Allocation, Diversification, and Rebalancing",
               "url": "https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset"
+            },
+            {
+              "title": "What is Risk?",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/what-risk"
             }
           ]
         }
@@ -120,8 +132,8 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Save and Invest",
-              "url": "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest"
+              "title": "Small Savings Add Up to Big Money",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/small-savings-add-big-money"
             }
           ]
         }

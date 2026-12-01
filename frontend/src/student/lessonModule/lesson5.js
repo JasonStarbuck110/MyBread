@@ -13,14 +13,14 @@ export default {
           "title": "5.1 — Understanding a Portfolio",
           "reading": [
             "An investment portfolio is the collection of financial assets someone owns. A brokerage account may show stocks, funds, bonds, and uninvested cash, although not every platform supports every type of investment.",
-            "Suppose a simulated account holds $300 in stocks, $150 in ETFs, and $50 in cash. Its total account value is $500. Each investment is a holding or position.",
+            "Suppose an account holds $300 in stocks, $150 in ETFs, and $50 in cash. Its total account value is $500. Each investment is a holding or position.",
             "The account value changes when the market price of holdings changes or when cash enters or leaves the account. A larger balance does not necessarily mean profitable investing: depositing another $100 would raise the account value but not create a $100 gain.",
             "Investors should know what they own, how much each holding contributes to the total, and whether any single position creates excessive concentration.",
             "Key takeaway: A portfolio tracks your assets and cash, but balance changes are not always investment returns."
           ],
           "sources": [
             {
-              "title": "SEC — Beginners’ Guide to Asset Allocation",
+              "title": "Beginners’ Guide to Asset Allocation",
               "url": "https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset"
             }
           ]
@@ -49,12 +49,12 @@ export default {
             "Building a portfolio starts by selecting a mix of assets that fits your goals and ability to accept losses. Asset allocation describes how money is divided among asset categories such as stocks and bonds.",
             "A sample allocation might be 70% stocks and 30% bonds, but no single percentage fits everyone. Time horizon, financial stability, and preferences all matter.",
             "Diversifying across companies or funds may reduce exposure to individual business problems. It is also useful to check whether several funds own many of the same companies, creating more overlap than you intended.",
-            "With MyBread’s simulated money, you can experiment with different holdings and compare what happens when the market changes. You do not have to spend all your available cash immediately.",
+            "With MyBread’s simulated portfolio, you can experiment with different holdings and compare what happens when the market changes. You do not have to spend all your available cash immediately.",
             "Key takeaway: Make portfolio decisions according to a plan, not a random set of purchases."
           ],
           "sources": [
             {
-              "title": "SEC — Beginners’ Guide to Asset Allocation",
+              "title": "Guide to Asset Allocation",
               "url": "https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset"
             }
           ]
@@ -88,7 +88,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC — Understanding Order Types, Investor Bulletin (2017)",
+              "title": "Understanding Order Types, Investor Bulletin (2017)",
               "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-14"
             }
           ]
@@ -122,8 +122,16 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Stocks",
+              "title": "Stocks",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"
+            },
+            {
+              "title": "Fund Distributions – Investor Bulletin",
+              "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/fund-distributions-investor-bulletin"
+            },
+            {
+              "title": "Small Savings Add Up to Big Money",
+              "url": "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/small-savings-add-big-money"
             }
           ]
         }
@@ -156,8 +164,12 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC — Beginners’ Guide to Asset Allocation",
+              "title": "Beginners’ Guide to Asset Allocation",
               "url": "https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset"
+            },
+            {
+              "title": "",
+              "url": ""
             }
           ]
         }

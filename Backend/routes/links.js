@@ -57,7 +57,7 @@ router.post(
         // Use teacher ID
         const link = await Link.create({
             title,
-            url, 
+            url,
             teacherId: req.user.id
         });
 
