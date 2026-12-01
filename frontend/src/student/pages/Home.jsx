@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react'
 import LevelRing from '../components/LevelRing'
 import { money } from '../data'
 import { getLevelInfo } from '../../shared/mockData'
+import { fetchDailyQuests } from '../questsApi'
 import '../dashboard.css'
 
 function assignmentStatus(assignment) {
@@ -16,6 +18,16 @@ function assignmentStatus(assignment) {
 	}
 }
 
+function questProgressLabel(quest) {
+	if (quest.id.startsWith('invest-')) {
+		return `${money(quest.progress / 100)} / ${money(quest.target / 100)} invested`
+	}
+	if (quest.id.startsWith('lesson-')) {
+		return `${quest.progress} / ${quest.target} mini lessons`
+	}
+	return `${quest.progress} / ${quest.target} quizzes`
+}
+
 export default function Home({
 	user,
 	total,
@@ -28,11 +40,38 @@ export default function Home({
 	onJoin,
 	assignments = [],
 	assignmentsError = '',
-	onOpenAssignment
+	onOpenAssignment,
+	token,
+	onQuestSync,
+	questActivityError = ''
 }) {
+	const [dailyQuestData, setDailyQuestData] = useState(null)
+	const [dailyQuestError, setDailyQuestError] = useState('')
+	const [dailyQuestLoading, setDailyQuestLoading] = useState(true)
 	const next = lessons.find(l => l.status === 'next')
 	const { level, xpNext } = getLevelInfo(xp)
 	const classNames = classes.map(cls => cls.name).filter(Boolean).join(' and ')
+
+	useEffect(() => {
+		let cancelled = false
+
+		fetchDailyQuests(token)
+			.then(data => {
+				if (cancelled) return
+				setDailyQuestData(data)
+				if (Number.isFinite(data.totalExp)) onQuestSync(data.totalExp)
+			})
+			.catch(error => {
+				if (!cancelled) setDailyQuestError(error.message)
+			})
+			.finally(() => {
+				if (!cancelled) setDailyQuestLoading(false)
+			})
+
+		return () => {
+			cancelled = true
+		}
+	}, [token, onQuestSync])
 
 	return (
 		<div className="dash">
@@ -71,9 +110,43 @@ export default function Home({
 			<div className="dash-grid">
 				<section className="dash-card">
 					<h3 className="dash-card-title">Daily quests</h3>
-					<div className="dash-empty dash-empty-center">
-						<p>Daily quests are not available yet.</p>
-					</div>
+					{dailyQuestLoading && <p className="dash-muted">Loading today&apos;s quests…</p>}
+					{dailyQuestError && <p role="alert" className="dash-error">{dailyQuestError}</p>}
+					{questActivityError && <p role="alert" className="dash-error">{questActivityError}</p>}
+					{dailyQuestData?.newlyAwardedExp > 0 && (
+						<p className="dash-quest-reward" role="status">
+							You earned {dailyQuestData.newlyAwardedExp} XP from daily quests!
+						</p>
+					)}
+					{!dailyQuestLoading && !dailyQuestError && dailyQuestData?.quests?.length > 0 && (
+						<>
+							<p className="dash-muted">Resets daily · {dailyQuestData.dayKey} (UTC)</p>
+							<ul className="dash-quest-list">
+								{dailyQuestData.quests.map(quest => (
+									<li key={quest.id} className="dash-quest-item">
+										<div className="dash-quest-heading">
+											<strong>{quest.title}</strong>
+											<span className={`dash-quest-difficulty ${quest.difficulty}`}>
+												{quest.difficulty}
+											</span>
+										</div>
+										<p>{quest.description}</p>
+										<progress
+											value={quest.progress}
+											max={quest.target}
+											aria-label={`${quest.title}: ${questProgressLabel(quest)}`}
+										/>
+										<div className="dash-quest-meta">
+											<span>{questProgressLabel(quest)}</span>
+											<strong>
+												{quest.rewarded ? 'Reward claimed' : `+${quest.rewardXp} XP`}
+											</strong>
+										</div>
+									</li>
+								))}
+							</ul>
+						</>
+					)}
 				</section>
 
 				<section className="dash-card">

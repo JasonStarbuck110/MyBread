@@ -24,7 +24,7 @@ const expTransactionSchema = new mongoose.Schema(
 
         sourceType: {
             type: String,
-            enum: ["lesson", "quiz", "assignment"],
+            enum: ["lesson", "quiz", "assignment", "achievement", "quest"],
             required: true
         },
 

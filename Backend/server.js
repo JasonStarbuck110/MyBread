@@ -9,6 +9,7 @@ const {connectDatabase } = require("./database");
 const {searchSymbols } = require("./trading/symbolSearch");
 const asyncRoute = fn => (req, res, next) => { Promise.resolve().then(() => fn(req, res, next)) .catch(next); }; //Acceptsasync route handler and returns express handler
 const authRoutes = require("./routes/auth");
+const achieveRoutes = require("./routes/achievements");
 const learningRoutes = require("./routes/learning");
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
@@ -42,6 +43,10 @@ app.use("/api", (req, res, next) => {
         path === "/assignments" ||
         path === "/links" ||
         path.startsWith("/links/") ||
+        path.startsWith("/achievements/") ||
+        path === "/achievements" ||
+        path.startsWith("/quests/") ||
+        path === "/quests" ||
         path.startsWith("/learning/") ||
         path.startsWith("/teacher/reports/") ||
         path.startsWith("/student/") ||
@@ -62,6 +67,8 @@ app.use("/api/student", require("./routes/studentTrading"));
 app.use("/api/auth", authRoutes); //Register /api/auth route
 app.use("/api/learning", learningRoutes); //Register curriculum routes
 app.use("/api/classes", classesRoutes); //Register /api/classes route
+app.use("/api/achievements", achieveRoutes);
+app.use("/api/quests", require("./routes/quests"));
 app.use("/api/teacher/reports", require("./routes/teacherReports")); //Register teacher reporting endpoints
 app.use(require("./trading/moduleRewards")); //Register module completion/reward routes
 
