@@ -1,0 +1,278 @@
+.lessons-page.lv {
+  max-width: 880px;
+}
+
+/* Back link */
+.lv-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--les-muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lv-back:hover {
+  color: var(--les-ink);
+}
+
+.lv-back:focus-visible,
+.lv-answer:focus-within {
+  outline: 2px solid var(--les-ink);
+  outline-offset: 2px;
+}
+
+/* Card header: same treatment as a module heading */
+.lv-card-head {
+  padding: 28px 32px 12px;
+}
+
+.lv-card-head .module-title {
+  display: block;
+}
+
+.lv-card-head small {
+  display: block;
+  margin-top: 6px;
+  color: var(--les-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.lv-card-body {
+  padding: 8px 32px 28px;
+}
+
+/* Reading */
+.lv-reading section + section {
+  margin-top: 24px;
+}
+
+.lv-reading h2 {
+  margin: 0 0 8px;
+  color: var(--les-ink);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.lv-reading p {
+  max-width: 68ch;
+  margin: 0 0 16px;
+  color: var(--les-ink);
+  font-size: 17px;
+  line-height: 28px;
+}
+
+.lv-takeaway {
+  margin: 8px 0 0;
+  padding: 16px 20px;
+  border-radius: 8px;
+  background: var(--les-module);
+}
+
+.lv-takeaway strong {
+  font-weight: 600;
+}
+
+.lv-takeaway p {
+  margin: 0;
+}
+
+.lv-sources {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--les-border);
+  color: var(--les-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.lv-sources strong {
+  color: var(--les-ink);
+  font-weight: 600;
+}
+
+.lv-sources ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.lv-sources a {
+  color: var(--les-ink);
+  text-underline-offset: 3px;
+}
+
+/* Questions */
+.lv-question {
+  margin: 0 0 28px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.lv-question:last-of-type {
+  margin-bottom: 8px;
+}
+
+.lv-question legend {
+  display: block;
+  max-width: 68ch;
+  margin: 0 0 14px;
+  padding: 0;
+  color: var(--les-ink);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.lv-answer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 10px;
+  padding: 14px 18px;
+  border: 1px solid var(--les-border);
+  border-radius: 8px;
+  background: var(--les-card);
+  color: var(--les-ink);
+  font-size: 16px;
+  line-height: 24px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.lv-answer:hover {
+  border-color: #b9c4b3;
+}
+
+.lv-answer input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--les-ink);
+}
+
+.lv-answer.lv-selected {
+  border-color: var(--les-ink);
+  background: var(--les-module);
+}
+
+/* Feedback and errors */
+.lv-feedback {
+  margin: 16px 0 0;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: var(--les-module);
+  color: var(--les-ink);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.lv-feedback.lv-retry {
+  background: #fbe4e4;
+  color: #9b2c2c;
+}
+
+.lv-error {
+  margin: 16px 0 0;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #fbeaea;
+  color: #9b2c2c;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* Action row */
+.lv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 32px 28px;
+  border-top: 1px solid var(--les-border);
+}
+
+.lessons-page .lesson-btn.lv-btn-secondary {
+  border-color: var(--les-border);
+  background: transparent;
+  color: var(--les-ink);
+}
+
+.lessons-page .lesson-btn.lv-btn-secondary:hover:not(:disabled) {
+  background: var(--les-module);
+  filter: none;
+}
+
+/* Results */
+.lv-result-score {
+  margin: 0 0 16px;
+  color: var(--les-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.lv-result-note {
+  margin: 0 0 12px;
+  color: var(--les-ink);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.lv-review {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lv-review li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--les-border);
+  color: var(--les-ink);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.lv-review li:last-child {
+  border-bottom: 0;
+}
+
+.lv-review strong {
+  display: block;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .lv-card-head {
+    padding: 20px 16px 8px;
+  }
+
+  .lv-card-body {
+    padding: 8px 16px 20px;
+  }
+
+  .lv-actions {
+    padding: 16px 16px 20px;
+  }
+
+  .lv-actions .lesson-btn {
+    flex: 1 1 140px;
+  }
+
+  .lv-reading p {
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .lv-answer {
+    padding: 12px 14px;
+    font-size: 15px;
+  }
+}
