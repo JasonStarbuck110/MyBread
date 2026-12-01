@@ -65,7 +65,6 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, wa
       : 'Answer correctly to complete this mini-lesson.'
 
   return <div className="lessons-page lv">
-    <button type="button" className="lv-back" onClick={onBack}>← Back to modules</button>
     <header className="page-head">
       <div className="learning-path-label">
         {mode === 'quiz' ? `${moduleLabel.toUpperCase()} QUIZ` : `MINI-LESSON ${lesson.id}.${sectionIndex + 1}`}
@@ -78,7 +77,6 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, wa
       <div className="lv-card-head">
         <span className="module-eyebrow">{moduleLabel.toUpperCase()}</span>
         <strong className="module-title">{lesson.title}</strong>
-        <small>Reading {lesson.id}.{sectionIndex + 1}</small>
       </div>
       <article className="lv-card-body lv-reading">
         {(screen.sections || []).map((section, index) => <section key={index}>
@@ -90,14 +88,13 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, wa
         </section>)}
       </article>
       <div className="lv-actions">
-        <button type="button" className="lesson-btn lv-btn-secondary" onClick={onBack}>Back to modules</button>
+        <button type="button" className="lesson-btn" onClick={onBack}>Back to modules</button>
         <button type="button" className="lesson-btn" onClick={() => { setPhase('check'); goTop() }}>{check ? 'Knowledge check' : 'Complete mini-lesson'}</button>
       </div>
     </section> : <section className="module-card">
       <div className="lv-card-head">
         <span className="module-eyebrow">{moduleLabel.toUpperCase()}</span>
         <strong className="module-title">{lesson.title}</strong>
-        <small>Knowledge check {lesson.id}.{sectionIndex + 1}</small>
       </div>
       <div className="lv-card-body">
         {check ? <fieldset className="lv-question">
@@ -111,7 +108,7 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, wa
         {error && <p role="alert" className="lv-error">{error}</p>}
       </div>
       <div className="lv-actions">
-        <button type="button" className="lesson-btn lv-btn-secondary" onClick={() => { setPhase('reading'); goTop() }}>Back to reading</button>
+        <button type="button" className="lesson-btn" onClick={() => { setPhase('reading'); goTop() }}>Back to reading</button>
         <button type="button" className="lesson-btn" disabled={submitting || (Boolean(check) && !correct)} onClick={finishMini}>
           {submitting ? 'Saving...' : 'Complete mini-lesson'}
         </button>
@@ -180,7 +177,7 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, wa
         {error && <p role="alert" className="lv-error">{error}</p>}
       </div>
       <div className="lv-actions">
-        <button type="button" className="lesson-btn lv-btn-secondary" onClick={onBack}>Back to modules</button>
+        <button type="button" className="lesson-btn" onClick={onBack}>Back to modules</button>
         <button type="button" className="lesson-btn" disabled={submitting || questions.some((_, i) => answers[i] === undefined)} onClick={finish}>{submitting ? 'Submitting…' : 'Submit quiz'}</button>
       </div>
     </section>}

@@ -1,34 +1,9 @@
-.lessons-page.lv {
-  max-width: 880px;
-}
-
-/* Back link */
-.lv-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 20px;
-  padding: 6px 0;
-  border: 0;
-  background: transparent;
-  color: var(--les-muted);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.lv-back:hover {
-  color: var(--les-ink);
-}
-
-.lv-back:focus-visible,
 .lv-answer:focus-within {
   outline: 2px solid var(--les-ink);
   outline-offset: 2px;
 }
 
-/* Card header: same treatment as a module heading */
+/* Card header */
 .lv-card-head {
   padding: 28px 32px 12px;
 }
@@ -63,7 +38,6 @@
 }
 
 .lv-reading p {
-  max-width: 68ch;
   margin: 0 0 16px;
   color: var(--les-ink);
   font-size: 17px;
@@ -123,7 +97,6 @@
 
 .lv-question legend {
   display: block;
-  max-width: 68ch;
   margin: 0 0 14px;
   padding: 0;
   color: var(--les-ink);
@@ -198,17 +171,6 @@
   gap: 12px;
   padding: 20px 32px 28px;
   border-top: 1px solid var(--les-border);
-}
-
-.lessons-page .lesson-btn.lv-btn-secondary {
-  border-color: var(--les-border);
-  background: transparent;
-  color: var(--les-ink);
-}
-
-.lessons-page .lesson-btn.lv-btn-secondary:hover:not(:disabled) {
-  background: var(--les-module);
-  filter: none;
 }
 
 /* Results */
