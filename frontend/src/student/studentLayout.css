@@ -89,8 +89,14 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 8px;
     padding: 12px;
+  }
+
+  .student-layout .side nav,
+  .student-layout .side-bottom {
+    display: contents;
   }
 
   .student-layout .brand {
@@ -105,11 +111,6 @@
     width: auto;
     height: 40px;
     padding: 0 14px;
-  }
-
-  .student-layout .side-bottom {
-    margin: 0 0 0 auto;
-    padding-top: 0;
   }
 
   .student-layout .side-bottom::before {

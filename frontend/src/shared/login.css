@@ -1,6 +1,6 @@
 /* Login */
 .login { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
-.login-art { background: var(--brown); color: var(--cream); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem; text-align: center; }
+.login-art { background: #153d31; color: var(--cream); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem; text-align: center; }
 .login-art img { width: 160px; height: 160px; }
 .login-art h1 { color: var(--tan); font-size: 2.6rem; }
 .login-art p { max-width: 24ch; font-size: 1.2rem; margin: 0; }
@@ -45,7 +45,7 @@
   min-height: 100vh;
   min-height: 100dvh;
   padding: 16px;
-  background: linear-gradient(135deg, #153d31 0%, #345a46 60%, #1a3f33 100%);
+  background: #153d31;
   font-family: var(--mb-sans);
   color: var(--mb-forest);
 }
@@ -518,6 +518,7 @@
   .mybread-sign-in .sign-in-form { padding: 32px 22px; border-radius: 24px; }
   .mybread-sign-in .sign-in-heading { margin-bottom: 32px; }
   .mybread-sign-in .form-options { flex-wrap: wrap; }
+  .mybread-sign-in .input-wrap input { font-size: 16px; }
 }
 /* The official Google Identity Services button, centered in the existing form. */
 .mybread-sign-in .google-login-area {
@@ -528,4 +529,11 @@
   min-height: 44px;
   max-width: 100%;
 }
+.mybread-sign-in .google-login-area { width: 100%; overflow: hidden; }
 .mybread-sign-in .google-gis-button { max-width: 100%; }
+
+/* Keep the page from sliding sideways on phones. */
+.mybread-sign-in { max-width: 100%; overflow-x: hidden; }
+
+html:has(.mybread-sign-in), body:has(.mybread-sign-in),
+html:has(.login), body:has(.login) { background: #153d31; }

@@ -36,8 +36,13 @@ function GoogleSignInButton({ onCredential, onError, isSignup }) {
     var active = true
     const src = 'https://accounts.google.com/gsi/client'
 
-    const renderGoogle = () => {
+    let renderedWidth = 0
+    const renderGoogle = (onlyIfWidthChanged = false) => {
       if (!active || !containerRef.current || !window.google?.accounts?.id) return
+      const available = containerRef.current.parentElement?.clientWidth || 360
+      const width = Math.max(200, Math.min(360, Math.floor(available)))
+      if (onlyIfWidthChanged && width === renderedWidth) return
+      renderedWidth = width
       window.google.accounts.id.initialize({
         client_id: clientId,
         ux_mode: 'popup',
@@ -57,7 +62,7 @@ function GoogleSignInButton({ onCredential, onError, isSignup }) {
         size: 'large',
         shape: 'pill',
         text: isSignup ? 'signup_with' : 'signin_with',
-        width: 360
+        width
       })
     }
 
@@ -84,8 +89,18 @@ function GoogleSignInButton({ onCredential, onError, isSignup }) {
       renderGoogle()
     }
 
+    // Re-render at the new width when the screen is resized or rotated.
+    let resizeTimer
+    const onResize = () => {
+      clearTimeout(resizeTimer)
+      resizeTimer = setTimeout(() => renderGoogle(true), 150)
+    }
+    window.addEventListener('resize', onResize)
+
     return () => {
       active = false
+      clearTimeout(resizeTimer)
+      window.removeEventListener('resize', onResize)
       script.removeEventListener('load', onLoad)
       script.removeEventListener('error', onErrorLoading)
     }
