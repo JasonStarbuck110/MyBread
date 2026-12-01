@@ -42,6 +42,7 @@ export default function Lessons({
     }).join('')
   }
 
+  // "1.1 — Introduction to Investing" -> "Introduction to Investing"
   const cleanTitle = title =>
     String(title || '').replace(/^\s*\d+\.\d+\s*[—–-]\s*/, '')
 
@@ -63,7 +64,7 @@ export default function Lessons({
           <p role="alert">{assignmentsError}</p>
         )}
       </header>
-      <section className="panel">
+      <section>
         <div className="module-list">
           {lessons.map(lesson => {
             const count = moduleMiniCount(lesson, miniProgress)

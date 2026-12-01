@@ -41,26 +41,32 @@
   line-height: 24px;
 }
 
-/* The module cards sit directly on the page */
-.lessons-page .panel {
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
+/* Module cards sit directly on the page */
 .lessons-page .module-list {
+  display: grid;
   gap: 20px;
 }
 
 .lessons-page .module-card {
+  overflow: hidden;
   border: 1px solid var(--les-border);
   border-radius: 8px;
   background: var(--les-card);
 }
 
 .lessons-page .module-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
   padding: 28px 32px;
-  font-family: inherit;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .lessons-page .module-heading[aria-expanded="true"] {
@@ -68,6 +74,7 @@
 }
 
 .lessons-page .module-heading > span:first-child {
+  display: grid;
   gap: 0;
 }
 
@@ -107,6 +114,9 @@
 }
 
 .lessons-page .module-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
   padding: 18px 20px 18px 0;
   border-bottom: 1px solid var(--les-border);
@@ -196,6 +206,7 @@
   }
 
   .lessons-page .module-item {
+    align-items: flex-start;
     gap: 12px;
     padding: 14px 0;
   }
