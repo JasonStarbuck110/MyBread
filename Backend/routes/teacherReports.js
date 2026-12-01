@@ -13,13 +13,10 @@ const { getMarketPrices } = require('../trading/marketData')
 const { getPortfolioSummary } = require('../trading/analytics')
 const { SHARE_SCALE } = require('../trading/trading')
 const { authenticateToken, requireRole } = require('../middleware/auth')
+const { levelFromXp } = require('../services/levelLogic')
 const router = express.Router()
 
 router.use(authenticateToken, requireRole('teacher'))
-
-function levelFromXp(xp) {
-    return [0, 100, 250, 500, 800, 1200].filter(n => xp >= n).length || 1
-}
 
 function groupByStudent(records) {
     const grouped = new Map()

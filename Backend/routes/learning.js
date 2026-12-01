@@ -7,6 +7,7 @@ const LessonCompletion = require("../models/LessonCompletion");
 const ExpTransaction = require("../models/ExpTransaction");
 const StudentProgress = require("../models/StudentProgress");
 const MiniLessonCompletion = require("../models/MiniLessonCompletion");
+const { levelFromXp } = require("../services/levelLogic");
 const router = express.Router();
 const asyncRoute = fn => (req, res, next) => {
     Promise.resolve(fn(req, res, next)).catch(next);
@@ -69,9 +70,10 @@ router.get(
             ])
         ]);
 
+        const totalExp = progress?.totalExp ?? 0;
         return res.json({
-            totalExp: progress?.totalExp ?? 0,
-            level: progress?.level ?? 1,
+            totalExp,
+            level: levelFromXp(totalExp),
             completedLessons: completions.map(completion => ({
                 lessonId: completion.lessonId,
                 expAwarded: completion.expAwarded,
@@ -242,7 +244,7 @@ router.post(
                     alreadyCompleted: !firstCompletion,
                     progress: {
                         totalExp: progress?.totalExp ?? 0,
-                        level: progress?.level ?? 1
+                        level: levelFromXp(progress?.totalExp ?? 0)
                     }
                 };
             });

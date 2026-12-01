@@ -9,6 +9,7 @@ const MiniLessonCompletion = require("../models/MiniLessonCompletion");
 const TradingPortfolio = require("../models/TradingPortfolio");
 const ExpTransaction = require("../models/ExpTransaction");
 const { authenticateToken, requireRole } = require("../middleware/auth");
+const { levelFromXp } = require("../services/levelLogic");
 const router = express.Router();
 //catalog of achievements that can be earned by students
 const achievementCatalog = [
@@ -138,8 +139,7 @@ router.get(
 		);
 
 		const totalExp = progress?.totalExp ?? 0;
-		const level = [0, 100, 250, 500, 800, 1200]
-			.filter(threshold => totalExp >= threshold).length || 1;
+		const level = levelFromXp(totalExp);
 		const learningStreak = longestActivityStreak([
 			...miniCompletions.map(item => item.completedAt),
 			...quizAttempts.map(item => item.attemptedAt)

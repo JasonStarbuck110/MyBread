@@ -49,7 +49,7 @@ export default function Home({
 	const [dailyQuestError, setDailyQuestError] = useState('')
 	const [dailyQuestLoading, setDailyQuestLoading] = useState(true)
 	const next = lessons.find(l => l.status === 'next')
-	const { level, xpNext } = getLevelInfo(xp)
+	const { level, xpCurrent, xpNext, isMaxLevel } = getLevelInfo(xp)
 	const classNames = classes.map(cls => cls.name).filter(Boolean).join(' and ')
 
 	useEffect(() => {
@@ -88,7 +88,7 @@ export default function Home({
 			<section className="dash-hero" aria-label="Learning progress">
 				<div className="dash-hero-body">
 					<h2 className="dash-hero-title">
-						{xpNext - xp} XP to level {level + 1}
+						{isMaxLevel ? 'Maximum level reached' : `${xpNext - xp} XP to level ${level + 1}`}
 					</h2>
 					<p className="dash-hero-text">
 						Finish "{next?.title ?? 'All lessons complete'}" to earn {next?.xp ?? 0} XP and move closer.
@@ -103,7 +103,13 @@ export default function Home({
 					</button>
 				</div>
 				<div className="dash-hero-side">
-					<LevelRing level={level} xp={xp} xpNext={xpNext} />
+					<LevelRing
+						level={level}
+						xp={xp}
+						xpCurrent={xpCurrent}
+						xpNext={xpNext}
+						isMaxLevel={isMaxLevel}
+					/>
 				</div>
 			</section>
 

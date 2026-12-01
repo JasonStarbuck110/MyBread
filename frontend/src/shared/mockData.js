@@ -22,12 +22,21 @@ export const STOCK_PRICES = {
   TSLA: { name: 'Tesla', price: 255.6 },
 }
 
-// XP needed to reach each level (level 1 starts at 0). Placeholder until the gamification rules are final.
-const LEVEL_STARTS = [0, 100, 250, 500, 800, 1200]
+export const XP_PER_LEVEL = 100
+export const MAX_LEVEL = 999
+
 export function getLevelInfo(xp) {
-  var level = 1
-  LEVEL_STARTS.forEach((start, i) => { if (xp >= start) level = i + 1 })
-  return { level, xpNext: LEVEL_STARTS[level] ?? xp }
+  const safeXp = Number.isFinite(xp) ? Math.max(0, xp) : 0
+  const level = Math.min(Math.floor(safeXp / XP_PER_LEVEL) + 1, MAX_LEVEL)
+  const xpCurrent = (level - 1) * XP_PER_LEVEL
+  const isMaxLevel = level === MAX_LEVEL
+
+  return {
+    level,
+    xpCurrent,
+    xpNext: isMaxLevel ? null : level * XP_PER_LEVEL,
+    isMaxLevel
+  }
 }
 
 export function portfolioValue(student) {
