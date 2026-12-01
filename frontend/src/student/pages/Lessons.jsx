@@ -4,6 +4,7 @@ import {
   hasCompletedMini,
   moduleMiniCount
 } from '../lessonModule/moduleProgress'
+import '../lessons.css'
 
 export default function Lessons({
   lessons,
@@ -41,6 +42,9 @@ export default function Lessons({
     }).join('')
   }
 
+  const cleanTitle = title =>
+    String(title || '').replace(/^\s*\d+\.\d+\s*[—–-]\s*/, '')
+
   const toggle = id => {
     setOpenModules(previous =>
       previous.includes(id)
@@ -50,10 +54,11 @@ export default function Lessons({
   }
 
   return (
-    <>
+    <div className="lessons-page">
       <header className="page-head">
+        <div className="learning-path-label">YOUR LEARNING PATH</div>
         <h1>Lessons</h1>
-        <p>Complete each mini-lesson and its knowledge check, then pass the module quiz (4/5 correct).</p>
+        <p>Complete each mini-lesson and knowledge check. Pass each module quiz with 4 out of 5 correct.</p>
         {assignmentsError && (
           <p role="alert">{assignmentsError}</p>
         )}
@@ -82,8 +87,11 @@ export default function Lessons({
                   aria-expanded={isOpen}
                 >
                   <span>
-                    <strong>
-                      Module {lesson.id}: {lesson.title}
+                    <span className="module-eyebrow">
+                      MODULE {String(lesson.id).padStart(2, '0')}
+                    </span>
+                    <strong className="module-title">
+                      {lesson.title}
                     </strong>
                     <small>
                       {count}/{total} mini-lessons complete
@@ -126,8 +134,11 @@ export default function Lessons({
                           className="module-item"
                           key={index}
                         >
-                          <span>
-                            <strong>{screen.title}</strong>
+                          <span className="module-item-num">
+                            {lesson.id}.{index + 1}
+                          </span>
+                          <span className="module-item-text">
+                            <strong>{cleanTitle(screen.title)}</strong>
                             <small>
                               {complete
                                 ? 'Completed'
@@ -143,7 +154,7 @@ export default function Lessons({
                           </span>
                           <button
                             type="button"
-                            className="btn ghost small"
+                            className="lesson-btn"
                             disabled={!unlocked}
                             onClick={() =>
                               onOpenMini(lesson.id, index)
@@ -159,7 +170,7 @@ export default function Lessons({
                       )
                     })}
                     <div className="module-item module-quiz">
-                      <span>
+                      <span className="module-item-text">
                         <strong>
                           Module {lesson.id} Quiz
                         </strong>
@@ -198,7 +209,7 @@ export default function Lessons({
                       </span>
                       <button
                         type="button"
-                        className="btn small"
+                        className="lesson-btn"
                         disabled={!quizUnlocked}
                         onClick={() =>
                           onOpenQuiz(lesson.id)
@@ -218,6 +229,6 @@ export default function Lessons({
           })}
         </div>
       </section>
-    </>
+    </div>
   )
 }

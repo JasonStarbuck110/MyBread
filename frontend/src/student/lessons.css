@@ -1,0 +1,227 @@
+.lessons-page {
+  --les-ink: #244637;
+  --les-muted: #626e60;
+  --les-card: #fffefa;
+  --les-border: #e1e5d9;
+  --les-module: #e3ebdd;
+
+  font-family: 'Inter', Helvetica, Arial, sans-serif;
+  color: var(--les-ink);
+}
+
+/* Header */
+.lessons-page .page-head {
+  margin-bottom: 28px;
+}
+
+.lessons-page .learning-path-label {
+  color: var(--les-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.lessons-page .page-head h1 {
+  margin: 8px 0 0;
+  font-family: inherit;
+  font-size: clamp(2rem, 3.4vw, 2.875rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--les-ink);
+}
+
+.lessons-page .page-head p {
+  margin: 8px 0 0;
+  color: var(--les-muted);
+  opacity: 1;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* The module cards sit directly on the page */
+.lessons-page .panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.lessons-page .module-list {
+  gap: 20px;
+}
+
+.lessons-page .module-card {
+  border: 1px solid var(--les-border);
+  border-radius: 8px;
+  background: var(--les-card);
+}
+
+.lessons-page .module-heading {
+  padding: 28px 32px;
+  font-family: inherit;
+}
+
+.lessons-page .module-heading[aria-expanded="true"] {
+  padding-bottom: 12px;
+}
+
+.lessons-page .module-heading > span:first-child {
+  gap: 0;
+}
+
+.lessons-page .module-eyebrow {
+  color: var(--les-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  line-height: 18px;
+}
+
+.lessons-page .module-title {
+  margin-top: 6px;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 40px;
+  color: var(--les-ink);
+}
+
+.lessons-page .module-heading small {
+  margin-top: 6px;
+  color: var(--les-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.lessons-page .module-heading > span[aria-hidden] {
+  align-self: flex-start;
+  color: var(--les-muted);
+  font-size: 22px;
+}
+
+.lessons-page .module-contents {
+  padding: 0 32px 32px;
+  border-top: 0;
+}
+
+.lessons-page .module-item {
+  gap: 16px;
+  padding: 18px 20px 18px 0;
+  border-bottom: 1px solid var(--les-border);
+}
+
+.lessons-page .module-item:last-child {
+  border-bottom: 0;
+}
+
+.lessons-page .module-item-num {
+  flex: 0 0 40px;
+  display: block;
+  color: var(--les-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.lessons-page .module-item .module-item-text {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lessons-page .module-item strong {
+  color: var(--les-ink);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.lessons-page .module-item small {
+  color: var(--les-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.lessons-page .module-quiz {
+  margin: 0;
+  padding: 20px;
+  border-bottom: 0;
+  border-radius: 0;
+  background: var(--les-module);
+}
+
+/* Pill buttons */
+.lessons-page .lesson-btn {
+  flex: 0 0 auto;
+  min-width: 108px;
+  height: 42px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--les-ink);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lessons-page .lesson-btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.lessons-page .lesson-btn:disabled {
+  background: #eff2ea;
+  color: var(--les-muted);
+  cursor: not-allowed;
+}
+
+.lessons-page .module-quiz .lesson-btn:disabled {
+  background: #f3f6ef;
+}
+
+@media (max-width: 600px) {
+  .lessons-page .module-heading {
+    padding: 20px 16px;
+  }
+
+  .lessons-page .module-heading[aria-expanded="true"] {
+    padding-bottom: 8px;
+  }
+
+  .lessons-page .module-contents {
+    padding: 0 16px 20px;
+  }
+
+  .lessons-page .module-item {
+    gap: 12px;
+    padding: 14px 0;
+  }
+
+  .lessons-page .module-item-num {
+    flex-basis: 28px;
+  }
+
+  .lessons-page .module-item strong {
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .lessons-page .module-quiz {
+    padding: 16px 14px;
+  }
+
+  .lessons-page .lesson-btn {
+    min-width: 80px;
+    height: 36px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  .lessons-page .module-title {
+    font-size: 26px;
+    line-height: 34px;
+  }
+}
