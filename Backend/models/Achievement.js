@@ -23,7 +23,7 @@ const achievementSchema = new mongoose.Schema(
 
         category: {
             type: String,
-            enum: ["lessons", "quizzes", "exp", "streaks"],
+            enum: ["lessons", "quizzes", "exp", "streaks", "trading", "levels"],
             required: true
         },
 
@@ -33,7 +33,12 @@ const achievementSchema = new mongoose.Schema(
                 "lessons_completed",
                 "quizzes_passed",
                 "total_exp",
-                "streak_days"
+                "streak_days",
+                "quiz_score_80",
+                "first_trade",
+                "diversified_portfolio",
+                "learning_streak_days",
+                "level_reached"
             ],
             required: true
         },

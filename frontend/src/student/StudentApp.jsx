@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Home from './pages/Home'
 import Lessons from './pages/Lessons'
 import Stocks from './pages/Stocks'
@@ -20,6 +20,7 @@ import './student.css'
 import './studentLayout.css'
 import { fetchLearningProgress, submitLessonAttempt, completeMiniLesson, abandonLessonAttempt } from './learningApi'
 import { fetchAssignedLessons, syncAssignmentRewards } from './assignmentApi'
+import { recordLessonReview } from './questsApi'
 
 const NAV = [
   ['home', 'Dashboard'],
@@ -46,6 +47,7 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
   const [assignmentsError, setAssignmentsError] = useState('')
   const [assignmentRefresh, setAssignmentRefresh] = useState(0)
   const [assignmentRewardNotice, setAssignmentRewardNotice] = useState('')
+  const [questActivityError, setQuestActivityError] = useState('')
   const [, setClassesError] = useState('')
   const [, setClassesLoading] = useState(true)
   const [joinOpen, setJoinOpen] = useState(Boolean(initialJoinCode))
@@ -371,11 +373,21 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
     }
   }, [token, classes, assignmentRefresh])
 
-  const openMini = (id, sectionIndex) => {
+  const recordQuestLessonReview = async (id, sectionIndex) => {
+    try {
+      await recordLessonReview(token, id, sectionIndex)
+      setQuestActivityError('')
+    } catch (error) {
+      setQuestActivityError(`Daily quest progress could not be updated: ${error.message}`)
+    }
+  }
+
+  const openMini = async (id, sectionIndex) => {
     const lesson = lessons.find(l => l.id === id)
     if (!lesson || lesson.status === 'todo' || !lesson.screens[sectionIndex]) return
     if (sectionIndex > 0 && !hasCompletedMini(miniProgress, id, sectionIndex - 1)) return
-    
+
+    await recordQuestLessonReview(id, sectionIndex)
     setLessonTarget({ mode: 'mini', sectionIndex })
     setQuizId(id)
     setPage('quiz')
@@ -544,6 +556,8 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
     </button>
   )
 
+  const handleQuestSync = useCallback(totalExp => setXp(totalExp), [])
+
   return (
     <div className="shell student-layout">
       <aside className="side">
@@ -575,6 +589,9 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
             assignments={assignments}
             assignmentsError={assignmentsError}
             onOpenAssignment={openAssignment}
+            token={token}
+            onQuestSync={handleQuestSync}
+            questActivityError={questActivityError}
           />
         )}
         {page === 'lessons' && (
@@ -601,7 +618,7 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
             classes={classes}
           />
         )}
-        {page === 'achievements' && <Achievements />}
+        {page === 'achievements' && <Achievements token={token} />}
         {page === 'links' && <Links links={links} />}
         {page === 'account' && <Account user={user} classes={classes} xp={xp} onJoin={() => setJoinOpen(true)} onLogout={onLogout} />}
       </main>

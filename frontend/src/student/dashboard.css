@@ -249,6 +249,72 @@
   text-align: center;
 }
 
+.dash-muted {
+  color: var(--dash-muted);
+  font-size: 14px;
+}
+
+.dash-quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-quest-item {
+  padding: 12px 14px;
+  border-radius: 4px;
+  background: var(--dash-well);
+}
+
+.dash-quest-item > p {
+  margin: 4px 0 8px;
+  color: var(--dash-muted);
+  font-size: 13px;
+}
+
+.dash-quest-heading,
+.dash-quest-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dash-quest-difficulty {
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.dash-quest-difficulty.hard {
+  color: #9a3b2e;
+}
+
+.dash-quest-item progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  accent-color: #3d6b4d;
+}
+
+.dash-quest-meta {
+  margin-top: 5px;
+  color: var(--dash-muted);
+  font-size: 12px;
+}
+
+.dash-quest-meta strong {
+  color: var(--dash-ink);
+}
+
+.dash-quest-reward {
+  margin-bottom: 10px !important;
+  color: #3d6b4d;
+  font-weight: 600;
+}
+
 /* Portfolio */
 .dash-portfolio-value {
   margin-top: -10px;
