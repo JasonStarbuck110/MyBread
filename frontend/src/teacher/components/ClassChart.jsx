@@ -17,7 +17,7 @@ export default function ClassChart() {
   })
   const baseY = height - bottom
   const area = `${left},${baseY} ${points.join(' ')} ${width},${baseY}`
-  const label = { fontSize: 13, fill: '#6B625B' }
+  const label = { fontSize: 13, fill: '#626e60' }
 
   return (
     <>
@@ -29,8 +29,8 @@ export default function ClassChart() {
         <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Class average portfolio value">
           <text x="0" y="20" {...label}>${Math.round(max)}</text>
           <text x="0" y={baseY} {...label}>${Math.round(min)}</text>
-          <polygon points={area} fill="#E2EBE4" />
-          <polyline points={points.join(' ')} fill="none" stroke="#3C6E4D" strokeWidth="3.5" />
+          <polygon points={area} fill="#e3ebdd" />
+          <polyline points={points.join(' ')} fill="none" stroke="#244637" strokeWidth="3.5" />
           <text x={left} y={height - 6} {...label}>{days} days ago</text>
           <text x={width} y={height - 6} {...label} textAnchor="end">Today</text>
         </svg>

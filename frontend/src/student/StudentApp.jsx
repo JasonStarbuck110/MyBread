@@ -17,7 +17,6 @@ import { fetchPortfolio, creditModuleReward, syncMiniRewards } from './tradingAp
 import { useLinks } from '../shared/useLinks'
 import logo from '../assets/logo.png'
 import './student.css'
-import './studentLayout.css'
 import { fetchLearningProgress, submitLessonAttempt, completeMiniLesson, abandonLessonAttempt } from './learningApi'
 import { fetchAssignedLessons, syncAssignmentRewards } from './assignmentApi'
 import { recordLessonReview } from './questsApi'
@@ -569,7 +568,7 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
         <div className="side-bottom">{navBtn(['account', 'Account'])}</div>
       </aside>
       <main className="main">
-        {miniRewardNotice && <p role="status" style={{ margin: '8px 18px', color: '#3C6E4D' }}>{miniRewardNotice}</p>}
+        {miniRewardNotice && <p role="status" style={{ margin: '8px 18px', color: 'var(--green)' }}>{miniRewardNotice}</p>}
         {assignmentRewardNotice && (
           <p role="status" style={{ margin: '8px 18px' }}>
             {assignmentRewardNotice}

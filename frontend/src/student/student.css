@@ -2,16 +2,18 @@
   display: flex;
   align-items: center;
   gap: 2rem;
-  background: var(--brown);
-  color: var(--cream);
-  border-radius: 16px;
-  padding: 1.75rem;
-  margin-bottom: 1rem;
+  background: var(--gradient);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 32px;
+  margin-bottom: 20px;
 }
 
 .hero h2 {
-  color: var(--cream);
-  font-size: 1.8rem;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.4vw, 2.875rem);
+  font-weight: 400;
 }
 
 .hero-body p {
@@ -33,14 +35,14 @@
 
 .ring-track {
   fill: none;
-  stroke: rgba(245, 227, 209, 0.2);
-  stroke-width: 12;
+  stroke: rgba(36, 70, 55, 0.18);
+  stroke-width: 6;
 }
 
 .ring-fill {
   fill: none;
-  stroke: var(--tan);
-  stroke-width: 12;
+  stroke: var(--ink);
+  stroke-width: 6;
   stroke-linecap: round;
 }
 
@@ -54,7 +56,7 @@
 }
 
 .ring-level {
-  font-family: var(--head);
+  font-family: var(--serif);
   font-size: 2.6rem;
   line-height: 1;
 }
@@ -85,38 +87,46 @@
 .badges {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 1rem;
+  gap: 20px;
 }
 
 .badge {
-  background: var(--white);
-  border-radius: 12px;
-  padding: 1.1rem;
+  background: var(--card);
+  border-radius: 8px;
+  padding: 23px 24px;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  border: 1px solid rgba(78, 59, 49, 0.12);
-  opacity: 0.6;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.badge:not(.earned) {
+  background: var(--well);
+}
+
+.badge:not(.earned) strong {
+  color: var(--muted);
 }
 
 .badge.earned {
-  opacity: 1;
-  border-color: var(--tan);
+  border-color: var(--mint);
 }
 
 .badge-dot {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
   border-radius: 50%;
-  border: 2px dashed var(--tan);
+  border: 2px dashed #b9c4b3;
   display: grid;
   place-items: center;
-  color: var(--white);
+  color: var(--ink);
   font-weight: 700;
 }
 
 .badge.earned .badge-dot {
-  background: var(--green);
+  background: var(--gradient);
   border: 0;
 }
 
@@ -128,7 +138,7 @@
 }
 
 .profile dt {
-  color: #6b5d55;
+  color: var(--muted);
 }
 
 .profile dd {
@@ -137,8 +147,8 @@
 }
 
 tr.you td {
-  background: var(--cream);
-  font-weight: 700;
+  background: var(--module);
+  font-weight: 600;
 }
 
 .link-title {
@@ -267,23 +277,27 @@ tr.you td {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(21, 61, 49, 0.55);
 }
 
 .q-exit-modal {
   width: 100%;
   max-width: 420px;
   padding: 32px;
-  border-radius: 16px;
-  background: #ffffff;
-  color: #2a2d34;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
   text-align: center;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 16px 48px rgba(21, 61, 49, 0.2);
 }
 
 .q-exit-modal h2 {
   margin: 0 0 18px;
-  color: #4e3b31;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 400;
 }
 
 .q-exit-modal p {
@@ -300,23 +314,24 @@ tr.you td {
 
 .q-exit-actions button {
   width: 100%;
-  padding: 14px 20px;
-  border-radius: 8px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .q-exit-back {
-  background: #3c6e4d;
+  background: var(--button);
   color: #ffffff;
-  border: 1px solid #3c6e4d;
+  border: 1px solid transparent;
 }
 
 .q-exit-confirm {
-  background: #ffffff;
-  color: #4e3b31;
-  border: 1px solid #4e3b31;
+  background: transparent;
+  color: var(--pine);
+  border: 1px solid var(--pine);
 }
 
 .q-exit-actions button:disabled {
@@ -348,7 +363,7 @@ tr.you td {
 }
 
 .stocks-layout .stocks-card-divider {
-  border-top: 1px solid rgba(78, 59, 49, 0.12);
+  border-top: 1px solid var(--line);
   margin: 1rem 0;
 }
 

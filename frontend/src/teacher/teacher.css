@@ -1,14 +1,14 @@
-/* Teacher dashboard styles (ported from Kurtis's styles.css).
+/* Teacher dashboard styles, using the shared green design system from shared.css.
    Every class starts with t- and is scoped to .t-root so nothing clashes with the student side. */
 .t-root {
-  --pine: #3C6E4D;
-  --charcoal: #2A2D34;
-  --gray-text: #6B625B;
-  --border: #EFE3D5;
-  --light-pine: #E2EBE4;
-  --light-tan: #F6EADB;
-  --red: #A4553A;
-  --light-red: #F6E0D6;
+  --pine: #3d6b4d;
+  --charcoal: var(--forest);
+  --gray-text: var(--muted);
+  --border: var(--line);
+  --light-pine: var(--module);
+  --light-tan: #f7efd2;
+  --red: var(--danger);
+  --light-red: var(--danger-bg);
 }
 .t-root h1, .t-root h2, .t-root h3, .t-root p { margin: 0; }
 .t-root button { cursor: pointer; }
@@ -21,24 +21,30 @@
 }
 
 .t-page-header h1 {
-  font-size: 40px;
+  font-size: clamp(2rem, 3.4vw, 2.875rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .t-page-header p {
   color: var(--gray-text);
-  font-size: 17px;
+  font-size: 16px;
+  line-height: 24px;
   margin-top: 8px;
 }
 
 .t-card {
-  background: var(--white);
-  border-radius: 16px;
-  padding: 28px;
-  margin-bottom: 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 23px 28px;
+  margin-bottom: 20px;
 }
 
 .t-card h2 {
   font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
   margin-bottom: 18px;
 }
 
@@ -82,41 +88,53 @@
 }
 
 .t-btn {
-  padding: 11px 20px;
-  border-radius: 8px;
-  border: 2px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid transparent;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.t-btn-green {
-  background: var(--pine);
+.t-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.t-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.t-btn-green,
+.t-btn-tan {
+  background: var(--button);
   color: var(--white);
 }
 
-.t-btn-tan {
-  background: var(--tan);
-  color: var(--brown);
-}
-
 .t-btn-outline {
-  background: var(--white);
+  background: transparent;
   color: var(--pine);
   border-color: var(--pine);
 }
 
-.t-btn-outline:hover {
-  background: var(--light-pine);
+.t-btn-outline:hover:not(:disabled) {
+  background: var(--well);
+  filter: none;
 }
 
 .t-btn-outline-light {
   background: none;
-  color: var(--cream);
-  border-color: #8a7a6f;
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
 .t-btn-small {
-  padding: 6px 14px;
+  height: 34px;
+  padding: 0 16px;
   font-size: 14px;
 }
 
@@ -125,9 +143,9 @@
   padding: 5px 12px;
   border-radius: 20px;
   font-size: 13px;
-  font-weight: 700;
-  background: var(--cream);
-  color: var(--brown);
+  font-weight: 600;
+  background: var(--well);
+  color: var(--ink);
   white-space: nowrap;
 }
 
@@ -138,7 +156,7 @@
 
 .t-tag-tan {
   background: var(--light-tan);
-  color: #8A6A43;
+  color: #7a5c1e;
 }
 
 .t-tag-red {
@@ -148,21 +166,21 @@
 
 .t-bar {
   height: 9px;
-  background: var(--cream);
+  background: var(--module);
   border-radius: 10px;
   overflow: hidden;
 }
 
 .t-bar-fill {
   height: 100%;
-  background: var(--pine);
+  background: var(--ink);
   border-radius: 10px;
 }
 
 .t-banner {
-  background: var(--brown);
-  color: var(--white);
-  border-radius: 22px;
+  background: var(--gradient);
+  color: var(--ink);
+  border-radius: 8px;
   padding: 40px;
   display: flex;
   align-items: center;
@@ -171,14 +189,16 @@
 }
 
 .t-banner h2 {
-  color: var(--white);
-  font-size: 32px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-weight: 400;
   margin-bottom: 10px;
 }
 
 .t-banner p {
-  color: var(--cream);
-  font-size: 17px;
+  color: var(--ink);
+  font-size: 18px;
   margin-bottom: 22px;
 }
 
@@ -213,13 +233,14 @@
 }
 
 .t-circle-text b {
-  font-family: Arial;
-  font-size: 40px;
+  font-family: var(--serif);
+  font-size: 48px;
+  font-weight: 400;
 }
 
 .t-circle-text span {
   font-size: 14px;
-  color: var(--cream);
+  color: var(--ink);
 }
 
 .t-number-card {
@@ -231,10 +252,10 @@
 }
 
 .t-number-card .t-number {
-  font-family: Arial;
-  font-size: 34px;
-  font-weight: 700;
-  color: var(--brown);
+  font-family: var(--sans);
+  font-size: 40px;
+  font-weight: 600;
+  color: var(--ink);
   margin: 8px 0 6px;
 }
 
@@ -261,7 +282,7 @@
 }
 
 .t-row-title {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .t-row-subtitle {
@@ -274,10 +295,10 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--cream);
-  color: var(--brown);
+  background: var(--gradient);
+  color: var(--ink);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -317,9 +338,9 @@
 
 .t-filters input,
 .t-filters select {
-  padding: 11px 14px;
-  border: 2px solid var(--tan);
-  border-radius: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   font-family: inherit;
   font-size: 15px;
   background: var(--white);
@@ -336,8 +357,10 @@
 
 .t-root th {
   text-align: left;
-  font-weight: 500;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
   color: var(--gray-text);
   padding: 0 12px 12px;
   border-bottom: 1px solid var(--border);
@@ -357,14 +380,14 @@
 }
 
 .t-root tr.t-click-row:hover {
-  background: #FBF5EE;
+  background: var(--well);
 }
 
 .t-name {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .t-small-progress {
@@ -395,9 +418,9 @@
   display: inline-block;
   min-width: 92px;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: 999px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .t-box-done {
@@ -407,7 +430,7 @@
 
 .t-box-progress {
   background: var(--light-tan);
-  color: #8A6A43;
+  color: #7a5c1e;
 }
 
 .t-box-late {
@@ -416,7 +439,7 @@
 }
 
 .t-box-empty {
-  color: #B7AEA6;
+  color: #b9c4b3;
 }
 
 .t-key {
@@ -455,16 +478,19 @@
 }
 
 .t-time-buttons button {
-  background: var(--cream);
-  color: var(--brown);
-  border: none;
-  padding: 9px 16px;
-  border-radius: 8px;
+  height: 36px;
+  background: var(--well);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 0 16px;
+  border-radius: 999px;
   font-size: 15px;
+  font-weight: 500;
 }
 
 .t-time-buttons button.t-active {
-  background: var(--brown);
+  background: var(--ink);
+  border-color: var(--ink);
   color: var(--white);
 }
 
@@ -487,7 +513,7 @@
 }
 
 .t-rank {
-  background: var(--tan);
+  background: var(--ink);
   color: var(--white);
 }
 
@@ -497,7 +523,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(42, 45, 52, 0.45);
+  background: rgba(21, 61, 49, 0.45);
   display: none;
   z-index: 10;
 }
@@ -512,7 +538,7 @@
   right: -500px;
   width: 480px;
   height: 100vh;
-  background: var(--cream);
+  background: var(--page);
   padding: 32px;
   overflow-y: auto;
   transition: right 0.25s;
@@ -531,16 +557,18 @@
 }
 
 .t-drawer-top h2 {
-  font-size: 30px;
+  font-family: var(--serif);
+  font-size: 36px;
+  font-weight: 400;
 }
 
 .t-close-btn {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: none;
-  background: var(--white);
-  color: var(--brown);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
   font-size: 20px;
 }
 
@@ -551,6 +579,7 @@
 
 .t-drawer .t-card h3 {
   font-size: 19px;
+  font-weight: 600;
   margin-bottom: 12px;
 }
 
@@ -562,16 +591,18 @@
 }
 
 .t-student-numbers div {
-  background: var(--white);
-  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
   padding: 14px;
 }
 
 .t-student-numbers b {
   display: block;
-  font-family: Arial;
+  font-family: var(--sans);
   font-size: 22px;
-  color: var(--brown);
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .t-student-numbers span {
@@ -587,7 +618,7 @@
   background: var(--charcoal);
   color: var(--white);
   padding: 12px 20px;
-  border-radius: 10px;
+  border-radius: 999px;
   display: none;
   z-index: 20;
 }
@@ -604,7 +635,7 @@
 
 .t-link {
   color: var(--pine);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .t-field {
@@ -621,9 +652,9 @@
 
 .t-field input {
   width: 100%;
-  padding: 11px 14px;
-  border: 2px solid var(--tan);
-  border-radius: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
   font-family: inherit;
   font-size: 15px;
   background: var(--white);
@@ -637,18 +668,19 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(21, 61, 49, 0.55);
 }
 
 .t-qr-modal {
   width: 100%;
   max-width: 420px;
   padding: 28px;
-  border-radius: 14px;
-  background: #ffffff;
-  color: #2a2d34;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
   text-align: center;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 12px 40px rgba(21, 61, 49, 0.2);
 }
 
 .t-qr-code {
