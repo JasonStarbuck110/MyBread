@@ -3,6 +3,7 @@ import PortfolioChart from '../components/PortfolioChart'
 import PriceHistoryChart from '../components/PriceHistoryChart'
 import { STOCKS, money } from '../data'
 import { fetchQuote, tradeStock, searchStocks } from '../tradingApi'
+import '../stocks.css'
 
 export default function Stocks({ cash, holdings, total, stockValue, gain, backendPrices, portfolioError, refreshPortfolio }) {
   const [query, setQuery] = useState('')
@@ -22,9 +23,7 @@ export default function Stocks({ cash, holdings, total, stockValue, gain, backen
       return Array.isArray(stored) ? stored.filter(t => typeof t === 'string' && /^[A-Z][A-Z0-9.-]{0,14}$/.test(t)).slice(0, 50) : []
     } catch { return [] }
   })
-  const [selectedMarketView, setSelectedMarketView] = useState('featured')
-  const [marketQuotes, setMarketQuotes] = useState({})
-  const [marketBusy, setMarketBusy] = useState(false)
+  const [watchQuotes, setWatchQuotes] = useState({})
   const toggleWatch = symbol => setWatchlist(old => old.includes(symbol) ? old.filter(t => t !== symbol) : [...old, symbol].slice(0, 50))
   useEffect(() => { try { localStorage.setItem('mybread:watchlist:v1', JSON.stringify(watchlist)) } catch { /* blocked storage */ } }, [watchlist])
   useEffect(() => {
@@ -40,19 +39,26 @@ export default function Stocks({ cash, holdings, total, stockValue, gain, backen
     }, 650)
     return () => { clearTimeout(timeout); controller.abort() }
   }, [query])
-  const featured = Object.keys(STOCKS).slice(0, 8)
-  const loadMarketSnapshot = async () => {
-    if (marketBusy) return
-    setMarketBusy(true)
-    try {
-      const updated = { ...marketQuotes }
-      for (const symbol of featured) {
-        if (updated[symbol]) continue
-        try { updated[symbol] = await fetchQuote(symbol) }
-        catch (error) { setSearchError(error.message); break }
+  useEffect(() => {
+    const missing = watchlist.filter(t => !(t in watchQuotes))
+    if (!missing.length) return
+    let active = true
+    ;(async () => {
+      for (const symbol of missing) {
+        let quote
+        try { quote = await fetchQuote(symbol) } catch { quote = { unavailable: true } }
+        if (!active) return
+        setWatchQuotes(old => ({ ...old, [symbol]: quote }))
       }
-      setMarketQuotes(updated)
-    } finally { setMarketBusy(false) }
+    })()
+    return () => { active = false }
+  }, [watchlist, watchQuotes])
+  const watchPrice = (symbol) => {
+    const quote = watchQuotes[symbol] || quotes[symbol]
+    const price = quote?.price > 0 ? quote.price : backendPrices?.[symbol] || 0
+    if (!(price > 0)) return '—'
+    const change = quote?.percentChange
+    return <>{money(price)}{Number.isFinite(change) && <> <span className={change >= 0 ? 'gain' : 'loss'}>({change > 0 ? '+' : ''}{change.toFixed(2)}%)</span></>}</>
   }
 const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || symbol, price: backendPrices?.[symbol] || 0 }
   useEffect(() => {
@@ -71,7 +77,8 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
   for (const item of remoteResults)
     if (!matchMap.has(item.symbol)) matchMap.set(item.symbol, item)
 
-  const matches = [...matchMap.values()].slice(0, 30)
+  const searchTerm = query.trim()
+  const matches = searchTerm ? [...matchMap.values()].slice(0, 30) : []
   const pickStock = symbol => { setDetailSymbol(symbol); setTicker(symbol); setMsg(null) }
 
   const submit = async (e) => {
@@ -105,7 +112,7 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
   const profit = gain ?? 0
 
   return (
-    <>
+    <div className="stocks-page">
       <header className="page-head">
         <h1>Stocks</h1>
         <p>Practice investing with simulated cash. Nothing here is real money.</p>
@@ -118,7 +125,7 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
           <p className={profit >= 0 ? 'gain' : 'loss'}>
             {profit >= 0 ? '+' : ''}{money(profit)} total profit / loss
           </p>
-          <p className="muted">Stocks {money(stockValue)}, cash {money(cash)}</p>
+          <p className="muted">In stocks: {money(stockValue)}</p>
         </div>
         <div className="panel">
           <p className="muted">Available to invest</p>
@@ -127,16 +134,44 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
         </div>
       </section>
       <div className="stocks-layout">
-        <div className="stocks-row">
-          <section className="panel stocks-chart-card">
+        <div className="stocks-grid">
+          <section className="panel stocks-chart-card stocks-portfolio-card">
             <h3>Portfolio performance</h3>
             <PortfolioChart total={total} />
           </section>
-          <section className="panel stocks-side-card" aria-label="Simulated trade and holdings">
+          <section className="panel stocks-side-card" aria-label="Find a stock, trade and holdings">
+            <div className="stocks-discover-section">
+              <h3>Find a stock</h3>
+              <label className="field">
+                <span>Search by ticker or company</span>
+                <input value={query} onChange={(e) => {
+                  setQuery(e.target.value)
+                  setRemoteResults([])
+                  setSearchError('')
+                  setSearching(false)
+                }} placeholder="Try AAPL or Microsoft" />
+              </label>
+              {searchTerm && (
+                <ul className="list picks">
+                  {matches.length === 0 && !searching && <li className="muted">No matches. Try a different ticker.</li>}
+                  {matches.map(({symbol: t, name}) => (
+                    <li key={t}>
+                      <div><button className="stock-symbol-button" onClick={() => { pickStock(t); setMode('buy') }}><strong>{t}</strong> <span className="muted">{name}</span></button></div>
+                      <span>{stockInfo(t).price > 0 ? money(stockInfo(t).price) : '—'}</span>
+                      <button type="button" className="btn ghost small" aria-label={`${watchlist.includes(t) ? 'Remove' : 'Add'} ${t} ${watchlist.includes(t) ? 'from' : 'to'} watchlist`} onClick={() => toggleWatch(t)}>{watchlist.includes(t) ? 'Watching' : '+ Watch'}</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {searching && <p className="muted" role="status">Searching stock symbols…</p>}
+              {searchError && <p className="loss" role="status">{searchError}</p>}
+              <p className="note">Prices provided by Twelve Data.</p>
+            </div>
+            <div className="stocks-card-divider" />
             <div className="stocks-trade-section">
               <h3>Simulated trade</h3>
               {!ticker ? (
-                <p className="muted">Select a stock from your holdings or the discovery list.</p>
+                <p className="muted">Search for a stock above, or select one from your holdings or watchlist, to trade it.</p>
               ) : (
                 <form onSubmit={submit}>
                   <p><strong>{ticker}</strong> at {stockInfo(ticker).price > 0 ? money(stockInfo(ticker).price) : 'Quote loading or unavailable'}</p>
@@ -151,7 +186,7 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
                     <span>Amount in dollars</span>
                     <input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="25.00" />
                   </label>
-                  <button className="btn" type="submit" disabled={busy || Boolean(portfolioError) || !(stockInfo(ticker).price > 0)}>{mode === 'buy' ? 'Buy' : 'Sell'} {ticker}</button>
+                  <button className="btn" type="submit" disabled={busy || Boolean(portfolioError) || !(stockInfo(ticker).price > 0)}>Confirm</button>
                 </form>
               )}
               {msg && <p className={msg.ok ? 'gain' : 'loss'} role="status">{msg.text}</p>}
@@ -160,32 +195,30 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
             <div className="stocks-holdings-section">
               <h3>My holdings</h3>
               {held.length === 0 ? (
-                <p className="muted">You don't own any stocks yet. Use Discover stocks to buy your first one.</p>
+                <p className="muted">You don't own any stocks yet. Search for a stock above to buy your first one.</p>
               ) : (
+                <>
+                <p className="muted stocks-holdings-hint">Select a stock to sell it.</p>
                 <div className="table-wrap">
                   <table>
                     <thead>
-                      <tr><th>Stock</th><th>Shares</th><th>Value</th><th></th></tr>
+                      <tr><th>Stock</th><th>Shares</th><th>Value</th></tr>
                     </thead>
                     <tbody>
                       {held.map(([t, sh]) => (
                         <tr key={t}>
-                          <td><button className="stock-symbol-button" onClick={() => setDetailSymbol(t)}><strong>{t}</strong> <span className="muted">{stockInfo(t).name}</span></button></td>
+                          <td><button className="stock-symbol-button" onClick={() => { pickStock(t); setMode('sell') }}><strong>{t}</strong> <span className="muted">{stockInfo(t).name}</span></button></td>
                           <td>{sh.toFixed(5)}</td>
                           <td>{money(sh * stockInfo(t).price)}</td>
-                          <td>
-                            <button className="btn ghost small" onClick={() => { setDetailSymbol(t); setTicker(t); setMode('sell') }}>Trade</button>
-                          </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
+                </>
               )}
             </div>
           </section>
-        </div>
-        <div className="stocks-row">
           <section className="panel stock-detail stocks-chart-card" aria-label={detailSymbol ? `${detailSymbol} stock details` : 'Selected stock details'}>
             {detailSymbol ? (
               <>
@@ -196,72 +229,27 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
                   <button className="btn ghost small" onClick={() => setDetailSymbol('')}>Close details</button>
                 </div>
                 <PriceHistoryChart key={detailSymbol} symbol={detailSymbol} />
-                <div className="stock-detail-actions">
-                  <span>Current quote: <strong>{stockInfo(detailSymbol).price > 0 ? money(stockInfo(detailSymbol).price) : 'Unavailable'}</strong></span>
-                  <button className="btn ghost" onClick={() => toggleWatch(detailSymbol)} aria-pressed={watchlist.includes(detailSymbol)}>{watchlist.includes(detailSymbol) ? 'Remove from watchlist' : 'Add to watchlist'}</button>
-                  <button className="btn" onClick={() => { setTicker(detailSymbol); setMode('buy'); setMsg(null) }}>Trade {detailSymbol}</button>
-                </div>
               </>
             ) : (
               <>
                 <h3>Selected stock</h3>
                 <div className="stocks-empty-chart">
-                  <p className="muted">Select a stock from Discover stocks, My holdings, or My watchlist to view its price history.</p>
+                  <p className="muted">Search for a stock, or select one from My holdings or My watchlist, to view its price history.</p>
                 </div>
               </>
             )}
           </section>
-          <section className="panel stocks-side-card stocks-discover-card">
-            <h3>Discover stocks</h3>
-            <label className="field">
-              <span>Search by ticker or company</span>
-              <input value={query} onChange={(e) => {
-                setQuery(e.target.value)
-                setRemoteResults([])
-                setSearchError('')
-                setSearching(false)
-              }} placeholder="Try AAPL or Microsoft" />
-            </label>
-            <ul className="list picks">
-              {matches.length === 0 && !searching && <li className="muted">No matches. Try a different ticker.</li>}
-              {matches.map(({symbol: t, name}) => (
-                <li key={t}>
-                  <div><button className="stock-symbol-button" onClick={() => pickStock(t)}><strong>{t}</strong> <span className="muted">{name}</span></button></div>
-                  <span>{stockInfo(t).price > 0 ? money(stockInfo(t).price) : 'View quote'}</span>
-                  <button type="button" className="btn ghost small" aria-label={`${watchlist.includes(t) ? 'Remove' : 'Add'} ${t} ${watchlist.includes(t) ? 'from' : 'to'} watchlist`} onClick={() => toggleWatch(t)}>{watchlist.includes(t) ? 'Watching' : '+ Watch'}</button>
-                  <button className="btn ghost small" onClick={() => { pickStock(t); setMode('buy') }}>Trade</button>
-                </li>
-              ))}
-            </ul>
-            {searching && <p className="muted" role="status">Searching stock symbols…</p>}
-            {searchError && <p className="loss" role="status">{searchError}</p>}
-            <p className="note">Search uses Twelve Data. Prices load on selection to save API credits. Educational use only.</p>
-          </section>
-        </div>
-        <section className="panel stocks-market-card" aria-label="Market snapshot and watchlist">
-          <div>
-            <h3>Market snapshot</h3>
-            <p className="muted">Curated example stocks; not a live ranking of market movers.</p>
-            <div className="tabs history-ranges"><button type="button" className={selectedMarketView === 'featured' ? 'tab on' : 'tab'} onClick={() => setSelectedMarketView('featured')}>Featured</button>
-            <button type="button" className={selectedMarketView === 'changes' ? 'tab on' : 'tab'} onClick={() => setSelectedMarketView('changes')}>Price changes</button></div>
-            <button className="btn ghost small" type="button" onClick={loadMarketSnapshot} disabled={marketBusy}>{marketBusy ? 'Loading…' : 'Load market snapshot'}</button>
-            <ul className="list picks">{(selectedMarketView === 'changes' ? featured.filter(t => Number.isFinite(marketQuotes[t]?.percentChange)).sort((a,b) => Math.abs(marketQuotes[b].percentChange) - Math.abs(marketQuotes[a].percentChange)) : featured).map(t => <li key={t}>
-              <button className="stock-symbol-button" onClick={() => pickStock(t)}><strong>{t}</strong> <span className="muted">{STOCKS[t].name}</span></button>
-              <span>{marketQuotes[t] ? `${money(marketQuotes[t].price)}${Number.isFinite(marketQuotes[t].percentChange) ? ` (${marketQuotes[t].percentChange > 0 ? '+' : ''}${marketQuotes[t].percentChange.toFixed(2)}%)` : ''}` : '—'}</span>
-            </li>)}</ul>
-          </div>
-          <div className="stocks-card-divider" />
-          <div>
+          <section className="panel stocks-watchlist-card" aria-label="My watchlist">
             <h3>My watchlist</h3>
-            <p className="muted">Saved on this browser for now, without account integration.</p>
-            {watchlist.length === 0 ? <p className="muted">Choose + Watch beside any stock to add it here.</p> :
+            {watchlist.length === 0 ? <p className="muted">Search for a stock and choose + Watch to add it here.</p> :
               <ul className="list picks">{watchlist.map(t => <li key={t}>
-                <button className="stock-symbol-button" onClick={() => pickStock(t)}><strong>{t}</strong> <span className="muted">{stockInfo(t).name}</span></button>
+                <button className="stock-symbol-button" onClick={() => { pickStock(t); setMode('buy') }}><strong>{t}</strong> <span className="muted">{stockInfo(t).name}</span></button>
+                <span>{watchPrice(t)}</span>
                 <button className="btn ghost small" onClick={() => toggleWatch(t)}>Remove</button>
               </li>)}</ul>}
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
-    </>
+    </div>
   )
 }
