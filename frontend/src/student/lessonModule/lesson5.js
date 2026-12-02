@@ -6,11 +6,11 @@ export default {
   "due": null,
   "screens": [
     {
-      "title": "5.1 — Understanding a Portfolio",
+      "title": "5.1: Understanding a Portfolio",
       "videoUrl": null,
       "sections": [
         {
-          "title": "5.1 — Understanding a Portfolio",
+          "title": "5.1: Understanding a Portfolio",
           "reading": [
             "An investment portfolio is the collection of financial assets someone owns. A brokerage account may show stocks, funds, bonds, and uninvested cash, although not every platform supports every type of investment.",
             "Suppose an account holds $300 in stocks, $150 in ETFs, and $50 in cash. Its total account value is $500. Each investment is a holding or position.",
@@ -40,11 +40,11 @@ export default {
       }
     },
     {
-      "title": "5.2 — Building a First Portfolio",
+      "title": "5.2: Building a First Portfolio",
       "videoUrl": null,
       "sections": [
         {
-          "title": "5.2 — Building a First Portfolio",
+          "title": "5.2: Building a First Portfolio",
           "reading": [
             "Building a portfolio starts by selecting a mix of assets that fits your goals and ability to accept losses. Asset allocation describes how money is divided among asset categories such as stocks and bonds.",
             "A sample allocation might be 70% stocks and 30% bonds, but no single percentage fits everyone. Time horizon, financial stability, and preferences all matter.",
@@ -74,11 +74,11 @@ export default {
       }
     },
     {
-      "title": "5.3 — Placing Buy and Sell Orders",
+      "title": "5.3: Placing Buy and Sell Orders",
       "videoUrl": null,
       "sections": [
         {
-          "title": "5.3 — Placing Buy and Sell Orders",
+          "title": "5.3: Placing Buy and Sell Orders",
           "reading": [
             "When buying or selling a stock, an investor specifies a security and an amount or number of shares. A brokerage then handles the order according to its instructions and the available market.",
             "A market order aims to execute promptly at the best available price, but the final price is not guaranteed. A limit order sets the highest acceptable buying price or lowest acceptable selling price, but may not execute.",
@@ -108,11 +108,11 @@ export default {
       }
     },
     {
-      "title": "5.4 — Tracking Performance",
+      "title": "5.4: Tracking Performance",
       "videoUrl": null,
       "sections": [
         {
-          "title": "5.4 — Tracking Performance",
+          "title": "5.4: Tracking Performance",
           "reading": [
             "Investment performance measures gains and losses, often as a percentage. If an investment grows from $200 to $230, the gain is $30, or 15%, before costs and taxes. If it falls to $170, the return is −15%.",
             "For a portfolio, cash deposits and withdrawals must be separated from actual returns. Adding $100 to an account increases its balance but does not mean the investments earned $100.",
@@ -150,11 +150,11 @@ export default {
       }
     },
     {
-      "title": "5.5 — Maintaining Your Portfolio",
+      "title": "5.5: Maintaining Your Portfolio",
       "videoUrl": null,
       "sections": [
         {
-          "title": "5.5 — Maintaining Your Portfolio",
+          "title": "5.5: Maintaining Your Portfolio",
           "reading": [
             "Portfolio management continues after the first purchase. Investors should periodically review holdings, goals, fees, and whether the overall mix of assets still suits their situation.",
             "Rebalancing means restoring an intended allocation after market movements change it. For example, a portfolio planned as 60% stocks and 40% bonds might become 75% stocks and 25% bonds after stock prices rise. An investor could direct new contributions or trade holdings to move closer to the original mix.",

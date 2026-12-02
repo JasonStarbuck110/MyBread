@@ -184,7 +184,7 @@ useEffect(() => {
   }
 
   async function remove(id) {
-    if (!window.confirm('Close this assignment?')) return
+    if (!window.confirm('Close this assignment? Students will no longer see it as assigned.')) return
 
     try {
       const data = await assignmentApi(
@@ -211,19 +211,20 @@ useEffect(() => {
     <>
       <div className="t-page-header">
         <div>
-          <h1>Lessons</h1>
-          <p>Assign modules, mini-lessons, or quizzes to your class or an individual student.</p>
+          <h1>Assignments</h1>
+          <p>Assign a module, a single mini-lesson, or a quiz to a whole class or one student. Students see it on their home page.</p>
         </div>
         <button
           type="button"
           className="t-btn t-btn-green"
           onClick={() => setShowForm(v => !v)}
         >
-          {showForm ? 'Cancel' : 'Assign lesson'}
+          {showForm ? 'Cancel' : 'New assignment'}
         </button>
       </div>
+      {showForm && (
       <div className="t-card">
-        {showForm && (
+        <h2>New assignment</h2>
           <form className="assignment-form" onSubmit={submit}>
           <label>
             Class
@@ -366,13 +367,11 @@ useEffect(() => {
               />
             </label>
             <p className="assignment-note">
+              Rewards are paid in XP and simulated cash when the student completes the work.
+              {recipientType === 'student' && students.length === 0 && !studentsLoading ? ' This class has no students yet.' : ''}
             </p>
-            {kind === 'quiz' && (
-              <p className="assignment-note">
-              </p>
-            )}
             {error && (
-              <p role="alert" className="t-red">
+              <p role="alert" className="alert">
                 {error}
               </p>
             )}
@@ -381,55 +380,56 @@ useEffect(() => {
               className="t-btn t-btn-green"
               disabled={saving || classesLoading || classes.length === 0}
             >
-              {saving ? 'Publishing...' : 'Publish assignment'}
+              {saving ? 'Publishing…' : 'Publish assignment'}
             </button>
           </form>
-        )}
-        <h2>Current assignments</h2>
-        {loading && <p role="status">Loading assignments...</p>}
-        {classesError && <p role="alert">{classesError}</p>}
-        {error && <p role="alert" className="t-red">{error}</p>}
+      </div>
+      )}
+      <div className="t-card">
+        <div className="t-card-top">
+          <h2>Current assignments</h2>
+          {!loading && assignments.length > 0 && (
+            <span className="t-small t-gray">{assignments.filter(a => a.status !== 'closed').length} open</span>
+          )}
+        </div>
+        {loading && <p role="status" className="t-gray">Loading assignments…</p>}
+        {classesError && <p role="alert" className="alert">{classesError}</p>}
+        {error && !showForm && <p role="alert" className="alert">{error}</p>}
         {!loading && (
           assignments.length === 0 ? (
-            <p>No assignments yet. Choose "Assign lesson" to create one.</p>
+            <div className="t-nothing-here">No assignments yet. Choose New assignment to create one.</div>
           ) : (
             <div className="assignment-list">
               {assignments.map(a => (
-                <div key={a._id} className="assignment-row">
-                  <div>
-                    <strong>{a.title || formatTarget(a)}</strong>
-                    <div className="t-small">{formatTarget(a)}</div>
-                    <div className="t-small">
-                      {a.recipientType === 'student' ? 'Individual student' : 'Entire class'}
-                      {' · Due '}
-                      {a.dueDate ? String(a.dueDate).slice(0, 10) : 'Not specified'}
-                      {' · Reward '}
-                      {a.rewardXp || 0}
-                      {' XP + $'}
-                      {((a.rewardCashCents || 0) / 100).toFixed(2)}
-                      {' simulated cash · '}
-                      {a.status}
+                <div key={a._id} className={a.status === 'closed' ? 'assignment-row is-closed' : 'assignment-row'}>
+                  <div className="assignment-main">
+                    <div className="assignment-title">
+                      <strong>{a.title || formatTarget(a)}</strong>
+                      <span className={a.status === 'closed' ? 'chip' : 'chip ok'}>{a.status === 'closed' ? 'Closed' : 'Open'}</span>
+                    </div>
+                    <div className="t-small t-gray">{formatTarget(a)}</div>
+                    <div className="assignment-meta">
+                      <span>{a.recipientType === 'student' ? 'One student' : 'Whole class'}</span>
+                      <span>Due {a.dueDate ? String(a.dueDate).slice(0, 10) : 'not set'}</span>
+                      <span className="reward">+{a.rewardXp || 0} XP</span>
+                      <span className="reward">+${((a.rewardCashCents || 0) / 100).toFixed(2)}</span>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    className="t-btn"
-                    onClick={() => remove(a._id)}
-                    disabled={a.status === 'closed'}
-                    aria-label={`Close ${formatTarget(a)}`}
-                  >
-                    {a.status === 'closed' ? 'Closed' : 'Close'}
-                  </button>
+                  {a.status !== 'closed' && (
+                    <button
+                      type="button"
+                      className="t-btn t-btn-outline t-btn-small"
+                      onClick={() => remove(a._id)}
+                      aria-label={`Close ${formatTarget(a)}`}
+                    >
+                      Close assignment
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
           )
         )}
-      </div>
-      <div className="t-card">
-        <h2>Assignment tracking</h2>
-        <p>
-        </p>
       </div>
     </>
   )

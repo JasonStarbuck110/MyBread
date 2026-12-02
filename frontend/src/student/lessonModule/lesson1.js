@@ -6,11 +6,11 @@ export default {
   "due": null,
   "screens": [
     {
-      "title": "1.1 — Introduction to Investing",
+      "title": "1.1: Introduction to Investing",
       "videoUrl": null,
       "sections": [
         {
-          "title": "1.1 — Introduction to Investing",
+          "title": "1.1: Introduction to Investing",
           "reading": [
             "Investing means purchasing an asset with the goal of earning income or increasing its value over time. Common examples include stocks, bonds, and investment funds. People invest for goals such as retirement, education, or other expenses many years away.",
             "Investing differs from saving. Money in an eligible insured bank savings account is protected against bank failure within insurance limits, while the value of stocks and funds can rise or fall. A $100 stock investment might grow to $110 or fall to $90. Neither outcome is guaranteed.",
@@ -39,11 +39,11 @@ export default {
       }
     },
     {
-      "title": "1.2 — Preparing to Invest Safely",
+      "title": "1.2: Preparing to Invest Safely",
       "videoUrl": null,
       "sections": [
         {
-          "title": "1.2 — Preparing to Invest Safely",
+          "title": "1.2: Preparing to Invest Safely",
           "reading": [
             "Before investing, protect your ability to pay for essential expenses. Investments sometimes decline suddenly, and selling during a decline to cover a bill can turn a temporary market loss into a realized loss.",
             "An emergency fund is readily accessible savings reserved for unexpected expenses, such as a car repair or lost income. Saving three to six months of essential expenses is a commonly used planning guideline, although the right amount depends on your circumstances. Even a smaller starter fund can help.",
@@ -81,11 +81,11 @@ export default {
       }
     },
     {
-      "title": "1.3 — Risk and Reward",
+      "title": "1.3: Risk and Reward",
       "videoUrl": null,
       "sections": [
         {
-          "title": "1.3 — Risk and Reward",
+          "title": "1.3: Risk and Reward",
           "reading": [
             "Risk is the possibility that an investment performs differently than expected, including losing value. Return is the gain or loss measured in dollars or as a percentage of the amount invested.",
             "If you buy a stock for $50 and it rises to $60, its price gain is $10, or 20%, before costs and taxes. If it falls to $40, the price change is −$10, or −20%. A higher potential return often comes with more uncertainty, but taking greater risk never guarantees a greater reward.",
@@ -118,11 +118,11 @@ export default {
       }
     },
     {
-      "title": "1.4 — Time and Compounding",
+      "title": "1.4: Time and Compounding",
       "videoUrl": null,
       "sections": [
         {
-          "title": "1.4 — Time and Compounding",
+          "title": "1.4: Time and Compounding",
           "reading": [
             "Compounding happens when earnings stay invested and can generate additional earnings. It can magnify growth over long periods, but investments do not pay a fixed positive return every year.",
             "For a simplified calculation, start with $1,000 and assume a hypothetical 5% yearly return. After the first year, you have $1,050. After the second, $1,102.50. After the third, about $1,157.63. The increase becomes larger because each year starts with a higher amount.",
@@ -152,11 +152,11 @@ export default {
       }
     },
     {
-      "title": "1.5 — Setting Investment Goals",
+      "title": "1.5: Setting Investment Goals",
       "videoUrl": null,
       "sections": [
         {
-          "title": "1.5 — Setting Investment Goals",
+          "title": "1.5: Setting Investment Goals",
           "reading": [
             "Investment choices should begin with a goal rather than a popular stock. Decide what you are saving for, how much you may need, and when you expect to use the money.",
             "The time until you need the money is your time horizon. A student saving for a car next year generally needs a more stable place for that money than someone saving for retirement decades away. Risk tolerance describes willingness to accept price changes; risk capacity describes the amount of financial loss you can realistically withstand.",
@@ -166,7 +166,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC — Beginners’ Guide to Asset Allocation, Diversification, and Rebalancing",
+              "title": "SEC: Beginners’ Guide to Asset Allocation, Diversification, and Rebalancing",
               "url": "https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset"
             }
           ]

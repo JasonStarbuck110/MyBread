@@ -5,29 +5,31 @@ A financial-literacy platform for classrooms. Students learn money basics throug
 ## Features
 
 ### For Students
-- **Lessons and quizzes**: five lessons with quizzes. Passing earns XP.
-- **Simulated trading**: buy and sell real stocks with virtual money, with live quotes, symbol search, and price history charts.
-- **Portfolio tracking**: portfolio value over time and gain/loss analytics.
-- **Progress and rewards**: XP, level ring, achievements, and leaderboards.
-- **Classes and assignments**: join a class with a code and complete teacher-assigned work.
-- **Shared links**: resources posted by teachers.
+- **Home**: shows the next lesson to work on, a toast-slice level meter that fills as you earn XP, daily quests, a portfolio summary, and anything your teacher assigned.
+- **Lessons and quizzes**: five modules, each with short mini-lessons, a quick knowledge check, and a 5-question quiz. Get 4 right to pass and unlock the next module.
+- **Simulated trading**: buy and sell real stocks with virtual money, with live quotes, symbol search, price history charts, and a watchlist.
+- **Portfolio tracking**: portfolio value over time, gain/loss, and how your money is split across stocks and cash.
+- **Progress and rewards**: XP, levels, daily quests, achievements, and a class leaderboard.
+- **Classes and assignments**: join a class with a code or QR code and complete teacher-assigned work for bonus XP and cash.
+- **Links**: articles and videos your teacher shares.
 
 ### For Teachers
-- **Dashboard** with class-wide progress charts.
-- **Class management**: create classes and view enrolled students.
-- **Student drill-down**: per-student progress and reports.
-- **Assignments**: create assignments and review submissions.
-- **Stocks view**: see how students are trading.
-- **Shared links** for class resources.
+- **Overview**: your classes with their join codes, plus shortcuts to common tasks.
+- **Classes**: create classes, share a join code or QR code, and see who has enrolled.
+- **Students**: search and filter the roster, spot students with a quiz average under 70%, and open any student for their lessons, quiz scores, and portfolio.
+- **Assignments**: assign a module, a single mini-lesson, or a quiz to a whole class or one student, with a due date and XP and cash rewards.
+- **Stocks**: class totals, most-owned stocks, top portfolios, and recent trades.
+- **Links**: share trusted resources with your classes.
 
 ## Tech Stack
 
 | Layer | Technology |
 |-------|------------|
-| Frontend | React 19, Vite |
+| Frontend | React 19, Vite, qrcode.react (class join codes) |
 | Backend | Node.js, Express 5 |
 | Database | MongoDB (Mongoose) |
-| Auth | JWT, bcryptjs, express-rate-limit |
+| Auth | JWT, bcryptjs, Google Sign-In (google-auth-library), express-rate-limit |
+| Email | [Resend](https://resend.com/) (email verification and password resets) |
 | Market data | [Twelve Data](https://twelvedata.com/) API |
 | Hosting | Cloudflare Workers (frontend), Render (API) |
 
@@ -46,9 +48,9 @@ MyBread/
 │   └── services/          # Assignment rewards
 └── frontend/
     ├── src/
-    │   ├── student/       # Student app (lessons, quizzes, stocks, leaderboards)
-    │   ├── teacher/       # Teacher app (dashboard, classes, students)
-    │   └── shared/        # Login, shared styles and helpers
+    │   ├── student/       # Student app (home, lessons, quizzes, stocks, leaderboard)
+    │   ├── teacher/       # Teacher app (overview, classes, students, assignments)
+    │   └── shared/        # Login, app shell, icons, design tokens (shared.css)
     ├── worker.mjs         # Cloudflare Worker that proxies /api/* to the backend
     └── wrangler.jsonc     # Cloudflare config
 ```
@@ -57,19 +59,25 @@ MyBread/
 
 | Route | Purpose |
 |-------|---------|
-| `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` | Authentication |
-| `/api/classes` | Create, join, and view classes |
-| `/api/assignments` | Create assignments, submit work, grade |
-| `/api/learning` | Lesson and quiz progress |
-| `/api/student/portfolio`, `/api/student/trades/buy`, `/api/student/trades/sell` | Simulated trading |
-| `/api/student/stocks/:symbol/quote`, `/api/student/stocks/:symbol/history` | Market data |
+| `/api/auth` | Register, log in, Google sign-in, session refresh and logout, email verification, password reset |
+| `/api/classes` | Create and join classes, list students, class leaderboard |
+| `/api/assignments` | Create, list, and close assignments; sync assignment rewards |
+| `/api/learning` | Lesson progress, mini-lesson completion, quiz attempts |
+| `/api/quests` | Daily quests |
+| `/api/achievements` | Achievement progress |
+| `/api/links` | Teacher-shared links |
+| `/api/student` | Portfolio, buy and sell trades, stock quotes, price history, symbol search, lesson rewards |
 | `/api/teacher/reports/class/:classId` | Teacher class reports |
 | `GET /api/health` | Health check |
 
 ## Deployment
 
-- **Backend**: deployed as a Node service on Render, using environment variables for the MongoDB connection, Twelve Data API key, and JWT secret.
-- **Frontend**: built with Vite and deployed to Cloudflare Workers. A Worker (`worker.mjs`) forwards `/api/*` requests to the hosted backend.
+- **Backend**: deployed as a Node service on Render. It reads these environment variables:
+  - `MONGODB_URI`, `JWT_SECRET`, and `TWELVE_DATA_API_KEY`
+  - `GOOGLE_CLIENT_ID` for Google sign-in
+  - `RESEND_API_KEY`, `MAIL_FROM`, and `APP_ORIGIN` for verification and password reset emails
+  - `FRONTEND_ORIGINS` for the allowed frontend URLs
+- **Frontend**: built with Vite and deployed to Cloudflare Workers. Set `VITE_GOOGLE_CLIENT_ID` at build time to show the Google sign-in button. A Worker (`worker.mjs`) forwards `/api/*` requests to the hosted backend. `wrangler.jsonc` deploys production and `wrangler.staging.jsonc` deploys a staging copy.
 
 ## Notes
 

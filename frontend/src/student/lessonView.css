@@ -1,240 +1,101 @@
-.lv-answer:focus-within {
-  outline: 2px solid var(--les-ink);
-  outline-offset: 2px;
-}
+/* Mini-lesson reader and module quiz. A single reading column. */
+.lv { max-width: 760px; margin: 0 auto; }
 
-/* Card header */
-.lv-card-head {
-  padding: 28px 32px 12px;
+.lv-top { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; color: var(--muted); font-size: var(--t-sm); }
+.lv-back {
+  display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px 0 6px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink);
+  font-size: var(--t-sm); font-weight: 600; cursor: pointer;
 }
+.lv-back:hover { background: var(--well); }
+.lv-back-icon { transform: rotate(180deg); }
+.lv-crumb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.lv-card-head .module-title {
-  display: block;
-}
+.lv-head { margin-bottom: 20px; }
+.lv-kicker { color: var(--crust); font-size: var(--t-sm); font-weight: 600; margin: 0 0 6px; }
+.lv-head h1 { font-size: clamp(var(--t-2xl), 3.4vw, var(--t-3xl)); line-height: 1.1; }
+.lv-sub { margin-top: 8px; color: var(--muted); }
+.lv-sub strong { color: var(--ink); }
 
-.lv-card-head small {
-  display: block;
-  margin-top: 6px;
-  color: var(--les-muted);
-  font-size: 14px;
-  line-height: 20px;
+.lv-steps { display: flex; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.lv-steps li {
+  counter-increment: step; display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 12px 5px 6px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
+  color: var(--muted); font-size: var(--t-sm); font-weight: 600;
 }
+.lv-steps li::before {
+  content: counter(step); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--well); font-size: var(--t-xs);
+}
+.lv-steps li.on { color: var(--ink); border-color: #e8c98f; background: var(--beak-soft); }
+.lv-steps li.on::before { background: var(--beak); color: #4a2a17; }
+.lv-steps li.done::before { content: '✓'; background: var(--mallard); color: #fff; }
 
-.lv-card-body {
-  padding: 8px 32px 28px;
-}
+.lv-card { padding: 32px 36px 0; border: 1px solid var(--line); border-radius: var(--r-surface); background: var(--card); }
 
 /* Reading */
-.lv-reading section + section {
-  margin-top: 24px;
-}
-
-.lv-reading h2 {
-  margin: 0 0 8px;
-  color: var(--les-ink);
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 26px;
-}
-
-.lv-reading p {
-  margin: 0 0 16px;
-  color: var(--les-ink);
-  font-size: 17px;
-  line-height: 28px;
-}
-
-.lv-takeaway {
-  margin: 8px 0 0;
-  padding: 16px 20px;
-  border-radius: 8px;
-  background: var(--les-module);
-}
-
-.lv-takeaway strong {
-  font-weight: 600;
-}
-
-.lv-takeaway p {
-  margin: 0;
-}
-
-.lv-sources {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid var(--les-border);
-  color: var(--les-muted);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.lv-sources strong {
-  color: var(--les-ink);
-  font-weight: 600;
-}
-
-.lv-sources ul {
-  margin: 6px 0 0;
-  padding-left: 18px;
-}
-
-.lv-sources a {
-  color: var(--les-ink);
-  text-underline-offset: 3px;
-}
+.lv-reading { max-width: 66ch; }
+.lv-reading section + section { margin-top: 28px; }
+.lv-reading h2 { margin: 0 0 10px; font-size: var(--t-lg); }
+.lv-reading p { margin: 0 0 18px; font-size: 1.0625rem; line-height: 1.7; }
+.lv-takeaway { margin: 8px 0 18px; padding: 16px 20px; border-radius: var(--r-row); background: var(--crumb); border-left: 4px solid var(--crust); }
+.lv-takeaway strong { display: block; color: var(--crust); font-size: var(--t-sm); margin-bottom: 4px; }
+.lv-takeaway p { margin: 0; }
+.lv-sources { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--t-sm); }
+.lv-sources strong { color: var(--ink); }
+.lv-sources ul { margin: 6px 0 0; padding-left: 18px; }
+.lv-sources a { color: var(--mallard); }
 
 /* Questions */
-.lv-question {
-  margin: 0 0 28px;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.lv-question:last-of-type {
-  margin-bottom: 8px;
-}
-
-.lv-question legend {
-  display: block;
-  margin: 0 0 14px;
-  padding: 0;
-  color: var(--les-ink);
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 26px;
-}
-
+.lv-question { margin: 0 0 32px; padding: 0; border: 0; min-width: 0; }
+.lv-question legend { display: block; margin: 0 0 14px; padding: 0; font-size: var(--t-lg); font-weight: 650; line-height: 1.4; }
+.lv-qnum { display: block; color: var(--muted); font-size: var(--t-sm); font-weight: 600; margin-bottom: 4px; }
 .lv-answer {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0 0 10px;
-  padding: 14px 18px;
-  border: 1px solid var(--les-border);
-  border-radius: 8px;
-  background: var(--les-card);
-  color: var(--les-ink);
-  font-size: 16px;
-  line-height: 24px;
-  cursor: pointer;
-  transition: border-color 140ms ease, background 140ms ease;
+  display: flex; align-items: center; gap: 14px; margin: 0 0 8px; padding: 14px 16px;
+  border: 1.5px solid var(--line); border-radius: var(--r-row); background: var(--card);
+  line-height: 1.45; cursor: pointer; transition: border-color 120ms ease, background-color 120ms ease;
 }
+.lv-answer:hover { border-color: #b9c6b6; background: var(--well); }
+.lv-answer input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--mallard); }
+.lv-answer:focus-within { outline: 3px solid var(--mallard); outline-offset: 2px; }
+.lv-answer.lv-selected { border-color: var(--mallard); background: var(--mallard-soft); }
+.lv-answer.lv-correct { border-color: var(--mallard); background: var(--mallard-soft); }
+.lv-answer.lv-wrong { border-color: var(--loss); background: var(--loss-soft); }
+.lv-answer.lv-wrong input { accent-color: var(--loss); }
 
-.lv-answer:hover {
-  border-color: #b9c4b3;
-}
+.lv-feedback { margin: 4px 0 0; padding: 14px 16px; border-radius: var(--r-row); background: var(--mallard-soft); color: var(--mallard-deep); }
+.lv-feedback.lv-retry { background: var(--loss-soft); color: var(--loss); }
+.lv-gap { margin-top: 16px; }
 
-.lv-answer input {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--les-ink);
-}
-
-.lv-answer.lv-selected {
-  border-color: var(--les-ink);
-  background: var(--les-module);
-}
-
-/* Feedback and errors */
-.lv-feedback {
-  margin: 16px 0 0;
-  padding: 14px 18px;
-  border-radius: 8px;
-  background: var(--les-module);
-  color: var(--les-ink);
-  font-size: 15px;
-  line-height: 22px;
-}
-
-.lv-feedback.lv-retry {
-  background: #fbe4e4;
-  color: #9b2c2c;
-}
-
-.lv-error {
-  margin: 16px 0 0;
-  padding: 12px 18px;
-  border-radius: 8px;
-  background: #fbeaea;
-  color: #9b2c2c;
-  font-size: 15px;
-  line-height: 22px;
-}
-
-/* Action row */
+/* Actions: always at the bottom of the card */
 .lv-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 20px 32px 28px;
-  border-top: 1px solid var(--les-border);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px;
+  margin: 28px -36px 0; padding: 16px 36px; border-top: 1px solid var(--line);
 }
+.lv-actions-sticky {
+  position: sticky; bottom: 0; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(6px);
+  border-radius: 0 0 var(--r-surface) var(--r-surface);
+}
+.lv-answered { margin-right: auto; color: var(--muted); font-size: var(--t-sm); }
 
 /* Results */
-.lv-result-score {
-  margin: 0 0 16px;
-  color: var(--les-muted);
-  font-size: 16px;
-  line-height: 24px;
-}
-
-.lv-result-note {
-  margin: 0 0 12px;
-  color: var(--les-ink);
-  font-size: 16px;
-  line-height: 24px;
-}
-
-.lv-review {
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lv-review li {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--les-border);
-  color: var(--les-ink);
-  font-size: 15px;
-  line-height: 22px;
-}
-
-.lv-review li:last-child {
-  border-bottom: 0;
-}
-
-.lv-review strong {
-  display: block;
-  font-weight: 600;
-}
+.lv-rewards { display: grid; gap: 8px; justify-items: start; padding: 18px 20px; margin-bottom: 24px; border-radius: var(--r-row); background: var(--beak-soft); }
+.lv-reward-line { margin: 0; color: #5a3b2a; }
+.lv-reward-line strong { color: var(--crust); }
+.lv-review-title { font-size: var(--t-lg); margin-bottom: 8px; }
+.lv-review { margin: 0; padding: 0; list-style: none; }
+.lv-review li { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.lv-review li:last-child { border-bottom: 0; }
+.lv-review strong { display: block; font-weight: 650; }
+.lv-review p { margin: 2px 0 0; color: var(--muted); font-size: var(--t-sm); }
+.lv-review-mark { display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; }
+.is-right .lv-review-mark { background: var(--mallard-soft); color: var(--mallard); }
+.is-wrong .lv-review-mark { background: var(--loss-soft); color: var(--loss); }
 
 @media (max-width: 600px) {
-  .lv-card-head {
-    padding: 20px 16px 8px;
-  }
-
-  .lv-card-body {
-    padding: 8px 16px 20px;
-  }
-
-  .lv-actions {
-    padding: 16px 16px 20px;
-  }
-
-  .lv-actions .lesson-btn {
-    flex: 1 1 140px;
-  }
-
-  .lv-reading p {
-    font-size: 16px;
-    line-height: 26px;
-  }
-
-  .lv-answer {
-    padding: 12px 14px;
-    font-size: 15px;
-  }
+  .lv-card { padding: 20px 18px 0; }
+  .lv-actions { margin: 20px -18px 0; padding: 14px 18px; }
+  .lv-actions .btn { flex: 1 1 140px; }
+  .lv-reading p { font-size: var(--t-md); }
+  .lv-crumb { display: none; }
 }

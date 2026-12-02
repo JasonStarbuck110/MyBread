@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createClass, fetchClassStudents } from '../../shared/classes'
 import ClassQRCodeModal from '../components/ClassQRCodeModal'
+import Icon from '../../shared/icons'
 
 export default function Classes({ token, classes, setClasses, classesLoading, classesError }) {
   const [name, setName] = useState('')
@@ -50,12 +51,77 @@ export default function Classes({ token, classes, setClasses, classesLoading, cl
       <div className="t-page-header">
         <div>
           <h1>Classes</h1>
-          <p>Create classes and manage student enrollment.</p>
+          <p>Create classes, share join codes, and see who has enrolled.</p>
         </div>
       </div>
       <div className="t-card">
-        <h2>Create a class</h2>
-        <form onSubmit={handleCreate}>
+        <h2>Your classes</h2>
+        {classesLoading && <p className="t-gray">Loading classes…</p>}
+        {classesError && <p role="alert" className="alert">{classesError}</p>}
+        {!classesLoading && classes.length === 0 && (
+          <div className="t-nothing-here">You haven't created a class yet. Use the form below to make your first one.</div>
+        )}
+        {classes.map(classItem => (
+          <div className="t-row" key={classItem._id}>
+            <div className="t-initials">
+              {classItem.name?.charAt(0)?.toUpperCase() || 'C'}
+            </div>
+            <div className="t-row-text">
+              <div className="t-row-title">{classItem.name}</div>
+              <div className="t-row-subtitle">
+                Join code <span className="t-code">{classItem.enrollmentCode}</span>
+              </div>
+            </div>
+            <div className="t-row-actions">
+              <button
+                className="t-btn t-btn-outline t-btn-small"
+                type="button"
+                onClick={() => setQrClass(classItem)}
+              >
+                <Icon name="qr" size={16} />
+                QR code
+              </button>
+              <button
+                className="t-btn t-btn-green t-btn-small"
+                type="button"
+                onClick={() => viewStudents(classItem)}
+                aria-pressed={selectedClass?._id === classItem._id}
+              >
+                View students
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {selectedClass && (
+        <div className="t-card">
+          <div className="t-card-top">
+            <h2>Students in {selectedClass.name}</h2>
+            <button className="t-btn t-btn-outline t-btn-small" onClick={() => setSelectedClass(null)}>
+              Hide
+            </button>
+          </div>
+          {studentsLoading && <p className="t-gray">Loading students…</p>}
+          {!studentsLoading && students.length === 0 && (
+            <div className="t-nothing-here">No one has joined yet. Share the join code or QR code with your class.</div>
+          )}
+          {students.map(student => (
+            <div className="t-row" key={student._id}>
+              <div className="t-initials">
+                {student.name?.charAt(0)?.toUpperCase() || 'S'}
+              </div>
+              <div className="t-row-text">
+                <div className="t-row-title">{student.name}</div>
+                <div className="t-row-subtitle">{student.email}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="t-card">
+        <h2 id="t-create-class">Create a class</h2>
+        <p className="t-card-intro">Students join with the code we generate for it.</p>
+        <form onSubmit={handleCreate} className="t-form">
           <label className="t-label" htmlFor="class-name">Class name</label>
           <input
             id="class-name"
@@ -76,77 +142,17 @@ export default function Classes({ token, classes, setClasses, classesLoading, cl
             maxLength={1000}
             rows={3}
           />
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert" className="alert">{error}</p>}
           <button className="t-btn t-btn-tan" type="submit" disabled={saving}>
-            {saving ? 'Creating...' : 'Create class'}
+            {saving ? 'Creating…' : 'Create class'}
           </button>
         </form>
-      </div>
-      <div className="t-card">
-        <h2>Your classes</h2>
-        {classesLoading && <p>Loading classes...</p>}
-        {classesError && <p role="alert">{classesError}</p>}
-        {!classesLoading && classes.length === 0 && (
-          <div className="t-nothing-here">You haven't created any classes yet.</div>
-        )}
-        {classes.map(classItem => (
-          <div className="t-row" key={classItem._id}>
-            <div className="t-initials">
-              {classItem.name?.charAt(0)?.toUpperCase() || 'C'}
-            </div>
-            <div className="t-row-text">
-              <div className="t-row-title">{classItem.name}</div>
-              <div className="t-row-subtitle">
-                Enrollment code: <strong>{classItem.enrollmentCode}</strong>
-              </div>
-            </div>
-            <button
-              className="t-btn t-btn-outline"
-              type="button"
-              onClick={() => setQrClass(classItem)}
-            >
-              Show QR Code
-            </button>
-            <button
-              className="t-btn"
-              type="button"
-              onClick={() => viewStudents(classItem)}
-            >
-              View students
-            </button>
-          </div>
-        ))}
       </div>
       {qrClass && (
         <ClassQRCodeModal
           classItem={qrClass}
           onClose={() => setQrClass(null)}
         />
-      )}
-      {selectedClass && (
-        <div className="t-card">
-          <div className="t-card-top">
-            <h2>{selectedClass.name} — Students</h2>
-            <button className="t-btn" onClick={() => setSelectedClass(null)}>
-              Close
-            </button>
-          </div>
-          {studentsLoading && <p>Loading students...</p>}
-          {!studentsLoading && students.length === 0 && (
-            <p>No students have joined this class yet.</p>
-          )}
-          {students.map(student => (
-            <div className="t-row" key={student._id}>
-              <div className="t-initials">
-                {student.name?.charAt(0)?.toUpperCase() || 'S'}
-              </div>
-              <div className="t-row-text">
-                <div className="t-row-title">{student.name}</div>
-                <div className="t-row-subtitle">{student.email}</div>
-              </div>
-            </div>
-          ))}
-        </div>
       )}
     </>
   )

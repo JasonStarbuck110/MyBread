@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import logo from '../assets/logo.png'
+import Shell from '../shared/Shell'
+import Icon from '../shared/icons'
 import Dashboard from './pages/Dashboard'
 import Students from './pages/Students'
 import Lessons from './pages/Lessons'
@@ -12,12 +13,12 @@ import { fetchTeacherClasses } from '../shared/classes'
 import Classes from './pages/Classes'
 
 const NAV = [
-  ['dashboard', 'Dashboard'],
-  ['students', 'Students'],
-  ['classes', 'Classes'],
-  ['lessons', 'Lessons'],
-  ['stocks', 'Stocks'],
-  ['links', 'Links'],
+  { id: 'dashboard', label: 'Overview', icon: 'home' },
+  { id: 'classes', label: 'Classes', icon: 'classes' },
+  { id: 'students', label: 'Students', icon: 'users' },
+  { id: 'lessons', label: 'Assignments', icon: 'clipboard' },
+  { id: 'stocks', label: 'Stocks', icon: 'stocks' },
+  { id: 'links', label: 'Links', icon: 'link' },
 ]
 
 export default function TeacherApp({ user, token, onLogout }) {
@@ -81,24 +82,17 @@ export default function TeacherApp({ user, token, onLogout }) {
   const shared = { openStudent: setSelectedId, notify }
 
   return (
-    <div className="shell t-root">
-      <aside className="side">
-        <div className="brand">
-          <img src={logo} alt="" />
-          MyBread
-        </div>
-        <nav aria-label="Main">
-          {NAV.map(([id, label]) => (
-            <button key={id} className={page === id ? 'nav on' : 'nav'} onClick={() => goTo(id)} aria-current={page === id ? 'page' : undefined}>
-              {label}
-            </button>
-          ))}
-        </nav>
-        <div className="side-bottom">
-          <button className="nav" onClick={onLogout}>Log out</button>
-        </div>
-      </aside>
-      <main className="main">
+    <Shell
+      className="t-root"
+      nav={NAV}
+      active={page}
+      onNavigate={goTo}
+      person={{
+        name: user?.name,
+        detail: 'Teacher',
+        action: { label: 'Log out', icon: 'logout', onClick: onLogout }
+      }}
+    >
         {page === 'dashboard' && (<Dashboard user={user} classes={classes} classesLoading={classesLoading} classesError={classesError} setPage={goTo} />)}
         {page === 'classes' && (<Classes token={token} classes={classes} setClasses={setClasses} classesLoading={classesLoading} classesError={classesError} />)}
         {page === 'students' && (
@@ -131,12 +125,13 @@ export default function TeacherApp({ user, token, onLogout }) {
           />
         )}
         {page === 'links' && <Links token={token}/>}
-      </main>
       <div className={'t-overlay' + (student ? ' t-open' : '')} onClick={closeStudent} />
       <div className={'t-drawer' + (student ? ' t-open' : '')} role="dialog" aria-label="Student details" aria-hidden={!student}>
         {student && <StudentDrawer student={student} onClose={closeStudent} />}
       </div>
-      <div className={'t-message' + (message ? ' t-show' : '')} role="status">{message}</div>
-    </div>
+      <div className="toasts" role="status" aria-live="polite">
+        {message && <div className="toast"><Icon name="check" size={18} /><span>{message}</span></div>}
+      </div>
+    </Shell>
   )
 }

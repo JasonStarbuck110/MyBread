@@ -1,54 +1,24 @@
-.assignment-form{
-    display:grid;
-    grid-template-columns:
-        repeat(auto-fit,minmax(190px,1fr));
-    gap:14px;
-    margin:18px 0 26px;
-    padding:18px;
-    border:1px solid var(--line);
-    border-radius:8px;
-    background:var(--well)
+/* Teacher assignments page. */
+.assignment-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px 16px;
 }
+.assignment-form label { display: flex; flex-direction: column; gap: 6px; font-size: var(--t-sm); font-weight: 600; color: var(--ink); min-width: 0; }
+.assignment-form label:has(textarea) { grid-column: 1 / -1; }
+.assignment-form p { grid-column: 1 / -1; }
+.assignment-form button[type='submit'] { grid-column: 1 / -1; justify-self: start; }
+.assignment-note { font-size: var(--t-sm); color: var(--muted); }
 
-.assignment-form label{
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-    font-weight:500;
-    font-size:.9rem;
-    color:var(--muted)
+.assignment-list { display: grid; gap: 8px; margin-top: 4px; }
+.assignment-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-row); }
+.assignment-row.is-closed { background: var(--well); }
+.assignment-row.is-closed strong { color: var(--muted); }
+.assignment-main { display: grid; gap: 4px; min-width: 0; }
+.assignment-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.assignment-title strong { font-weight: 650; }
+.assignment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; color: var(--muted); font-size: var(--t-sm); }
+
+@media (max-width: 600px) {
+  .assignment-row { align-items: flex-start; flex-direction: column; }
 }
-
-.assignment-form input,.assignment-form select{
-    padding:10px;
-    border-radius:8px;
-    border:1px solid var(--line);
-    background:#fff;
-    color:var(--ink);
-    min-width:0
-}
-
-.assignment-form button{
-    align-self:end
-}   
-
-.assignment-form p{
-    grid-column:1/-1
-}
-
-.assignment-note{
-    font-size:.88rem;
-    color:var(--muted);
-    line-height:1.5
-}
-
-.assignment-list{
-    display:flex;
-    flex-direction:column;
-    gap:9px;
-    margin-top:14px
-}
-
-.assignment-row{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding:12px 0}
-.assignment-row .t-small{margin-top:6px}
-@media(max-width:600px){.assignment-row{align-items:flex-start;flex-direction:column}}

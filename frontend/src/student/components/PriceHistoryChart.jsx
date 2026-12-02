@@ -37,7 +37,7 @@ export default function PriceHistoryChart({ symbol, total, refreshKey }) {
   const last = points.at(-1)
   const inspected = points[selected] || last
   const isNegative = points.length >= 2 && last.value < first.value
-  const lineColor = isNegative ? '#EF4444' : 'var(--green)'
+  const lineColor = isNegative ? '#b3382a' : 'var(--green)'
   const change = first && inspected ? inspected.value - first.value : 0
   const changePercent = first?.value > 0 ? change / first.value * 100 : null
   const min = Math.min(...points.map(p => p.value))
@@ -59,7 +59,7 @@ export default function PriceHistoryChart({ symbol, total, refreshKey }) {
   return <div className="price-history">
     <div className="history-summary">
       <div>
-        <strong className="history-value">{inspected ? money(inspected.value) : symbol ? '—' : money(total ?? 0)}</strong>
+        <strong className="history-value">{inspected ? money(inspected.value) : symbol ? 'No price yet' : money(total ?? 0)}</strong>
         {inspected && <span className="muted"> {dateLabel(inspected.timestamp, range)}</span>}
       </div>
       {showChart && <span className={change >= 0 ? 'gain' : 'loss'}>

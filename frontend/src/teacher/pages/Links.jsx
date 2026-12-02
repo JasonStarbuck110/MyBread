@@ -44,15 +44,29 @@ export default function Links({token}) {
       <div className="t-page-header">
         <div>
           <h1>Links</h1>
-          <p>Add trusted websites and videos. Students see these in their Links tab.</p>
+          <p>Share trusted websites and videos. Students find them under Links.</p>
         </div>
       </div>
       <div className="t-card">
-        {loading && <p role="status">Loading links...</p>}
+        <h2>Add a link</h2>
+        <form onSubmit={add} className="t-link-form">
+          <label className="t-field"><span>Web address</span>
+            <input value={form.url} onChange={set('url')} placeholder="https://www.investor.gov" required />
+          </label>
+          <label className="t-field"><span>Title (optional)</span>
+            <input value={form.title} onChange={set('title')} placeholder="Shown to students instead of the address" />
+          </label>
+          <button className="t-btn t-btn-green" type="submit">Add link</button>
+        </form>
+        {err && <p className="alert" role="alert">{err}</p>}
+      </div>
+      <div className="t-card">
+        <h2>Shared with students</h2>
+        {loading && <p role="status" className="t-gray">Loading links…</p>}
         {linksError && (
           <p className="t-red" role="alert">{linksError}</p>
         )}
-        {links.length === 0 && <div className="t-nothing-here">No links yet. Add one below.</div>}
+        {!loading && links.length === 0 && <div className="t-nothing-here">No links yet. Add one above and students will see it right away.</div>}
         {links.map((l) => (
           <div className="t-row" key={l.id}>
             <div className="t-row-text">
@@ -74,19 +88,6 @@ export default function Links({token}) {
             </button>
           </div>
         ))}
-      </div>
-      <div className="t-card">
-        <h2>Add a link</h2>
-        <form onSubmit={add}>
-          <label className="t-field"><span>Web address</span>
-            <input value={form.url} onChange={set('url')} required />
-          </label>
-          <label className="t-field"><span>Title (optional)</span>
-            <input value={form.title} onChange={set('title')} />
-          </label>
-          <button className="t-btn t-btn-green" type="submit">Add link</button>
-        </form>
-        {err && <p className="t-red" role="alert" style={{ marginTop: 12 }}>{err}</p>}
       </div>
     </>
   )

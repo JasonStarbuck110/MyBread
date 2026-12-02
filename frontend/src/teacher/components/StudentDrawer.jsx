@@ -31,7 +31,7 @@ export default function StudentDrawer({ student, onClose }) {
 			</div>
 			<div className="t-student-numbers">
 				<div><b>{student.xp}</b><span>XP</span></div>
-				<div><b>{student.quizAverage === null ? '—' : `${student.quizAverage}%`}</b><span>Quiz avg</span></div>
+				<div><b>{student.quizAverage === null ? 'None' : `${student.quizAverage}%`}</b><span>Quiz avg</span></div>
 				<div><b>{completedModules.size}/{LESSONS.length}</b><span>Modules</span></div>
 			</div>
 			<div className="t-card">

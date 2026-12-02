@@ -6,11 +6,11 @@ export default {
   "due": null,
   "screens": [
     {
-      "title": "3.1 — Individual Stocks",
+      "title": "3.1: Individual Stocks",
       "videoUrl": null,
       "sections": [
         {
-          "title": "3.1 — Individual Stocks",
+          "title": "3.1: Individual Stocks",
           "reading": [
             "Buying individual stocks lets you choose specific businesses to own. Investors may choose companies whose products, management, or future opportunities they understand and believe in.",
             "That freedom comes with concentration risk. If all your money is invested in one company and its price falls 50%, your portfolio may lose half its value. A single company can suffer from a failed product, rising costs, or competition even when the broader economy performs well.",
@@ -20,7 +20,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Stocks",
+              "title": "SEC Investor.gov: Stocks",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"
             },
             {
@@ -44,11 +44,11 @@ export default {
       }
     },
     {
-      "title": "3.2 — Bonds",
+      "title": "3.2: Bonds",
       "videoUrl": null,
       "sections": [
         {
-          "title": "3.2 — Bonds",
+          "title": "3.2: Bonds",
           "reading": [
             "A bond is generally a loan to an issuer such as a corporation or government. In exchange, the issuer promises payments according to the bond’s terms, typically interest and repayment of principal at maturity.",
             "If a $1,000 bond pays a fixed 4% annual coupon, it generally pays $40 in yearly interest, assuming the issuer makes its payments. The bond’s market price can still move before maturity.",
@@ -58,7 +58,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Investment Products",
+              "title": "SEC Investor.gov: Investment Products",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products"
             },
             {
@@ -82,11 +82,11 @@ export default {
       }
     },
     {
-      "title": "3.3 — ETFs and Mutual Funds",
+      "title": "3.3: ETFs and Mutual Funds",
       "videoUrl": null,
       "sections": [
         {
-          "title": "3.3 — ETFs and Mutual Funds",
+          "title": "3.3: ETFs and Mutual Funds",
           "reading": [
             "Mutual funds and exchange-traded funds (ETFs) pool money from investors to hold a collection of assets. A diversified fund can provide exposure to many companies without purchasing each stock separately.",
             "ETFs trade on exchanges during market hours, so their prices fluctuate throughout the day. Traditional mutual-fund transactions generally take place at the fund’s next calculated net asset value, rather than at a continuously changing market price.",
@@ -120,11 +120,11 @@ export default {
       }
     },
     {
-      "title": "3.4 — Index Funds",
+      "title": "3.4: Index Funds",
       "videoUrl": null,
       "sections": [
         {
-          "title": "3.4 — Index Funds",
+          "title": "3.4: Index Funds",
           "reading": [
             "An index fund follows a defined group of securities rather than relying mainly on a manager to select winners. For example, a fund tracking the S&P 500 aims to provide exposure to the companies represented in that index.",
             "Index funds can be mutual funds or ETFs. They typically follow rules that determine which securities to hold and how much of each. This approach is often called passive investing.",
@@ -134,7 +134,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Mutual Funds",
+              "title": "SEC Investor.gov: Mutual Funds",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-funds-etfs/mutual-funds"
             },
             {
@@ -158,11 +158,11 @@ export default {
       }
     },
     {
-      "title": "3.5 — Comparing Investments",
+      "title": "3.5: Comparing Investments",
       "videoUrl": null,
       "sections": [
         {
-          "title": "3.5 — Comparing Investments",
+          "title": "3.5: Comparing Investments",
           "reading": [
             "Choosing an investment means comparing its purpose, risk, liquidity, costs, and fit with your goals. Liquidity describes how easily you can sell an asset without a substantial price concession.",
             "Individual stocks provide company ownership but may be volatile. Bonds generally provide contractual payment terms but face interest-rate and default risks. ETFs and mutual funds hold collections of securities and can follow either narrow or broad strategies.",

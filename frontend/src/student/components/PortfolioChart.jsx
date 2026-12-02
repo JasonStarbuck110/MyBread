@@ -69,7 +69,7 @@ export default function PortfolioChart({ total }) {
   const gainChange = first && inspected ? inspected.gain - first.gain : 0
   const fundingChange = first && inspected ? inspected.funding - first.funding : 0
   const positive = gainChange >= 0
-  const chartColor = first && last && last.gain < first.gain ? '#EF4444' : 'var(--green)'
+  const chartColor = first && last && last.gain < first.gain ? '#b3382a' : 'var(--green)'
   const amounts = points.map((point) => view === 'value' ? point.value : point.gain - (first?.gain ?? 0))
   const min = amounts.length ? Math.min(...amounts) : 0
   const max = amounts.length ? Math.max(...amounts) : 1

@@ -15,19 +15,21 @@ import { joinClass, fetchEnrolledClasses } from '../shared/classes'
 import { STOCKS } from './data'
 import { fetchPortfolio, creditModuleReward, syncMiniRewards } from './tradingApi'
 import { useLinks } from '../shared/useLinks'
-import logo from '../assets/logo.png'
+import Shell from '../shared/Shell'
+import Icon from '../shared/icons'
+import { getLevelInfo } from '../shared/mockData'
 import './student.css'
 import { fetchLearningProgress, submitLessonAttempt, completeMiniLesson, abandonLessonAttempt } from './learningApi'
 import { fetchAssignedLessons, syncAssignmentRewards } from './assignmentApi'
 import { recordLessonReview } from './questsApi'
 
 const NAV = [
-  ['home', 'Dashboard'],
-  ['lessons', 'Lessons'],
-  ['stocks', 'Stocks'],
-  ['leaderboards', 'Leaderboards'],
-  ['achievements', 'Achievements'],
-  ['links', 'Links'],
+  { id: 'home', label: 'Home', icon: 'home' },
+  { id: 'lessons', label: 'Lessons', icon: 'lessons' },
+  { id: 'stocks', label: 'Stocks', icon: 'stocks' },
+  { id: 'leaderboards', label: 'Leaderboard', icon: 'trophy' },
+  { id: 'achievements', label: 'Achievements', icon: 'badge' },
+  { id: 'links', label: 'Links', icon: 'link' },
 ]
 
 export default function StudentApp({ user, token, onLogout, initialJoinCode = '' }) {
@@ -549,31 +551,32 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
     return result
   }
 
-  const navBtn = ([id, label]) => (
-    <button key={id} className={activePage === id ? 'nav on' : 'nav'} onClick={() => requestNavigation(id)} aria-current={activePage === id ? 'page' : undefined}>
-      {label}
-    </button>
-  )
-
   const handleQuestSync = useCallback(totalExp => setXp(totalExp), [])
 
   return (
-    <div className="shell student-layout">
-      <aside className="side">
-        <div className="brand">
-          <img src={logo} alt="" />
-          MyBread
+    <Shell
+      className="student-layout"
+      nav={NAV}
+      active={activePage}
+      onNavigate={requestNavigation}
+      person={{
+        id: 'account',
+        name: user.name,
+        detail: `Level ${getLevelInfo(xp).level}, ${xp} XP`,
+        onClick: () => requestNavigation('account')
+      }}
+    >
+        <div className="toasts" role="status" aria-live="polite">
+          {[miniRewardNotice, assignmentRewardNotice].filter(Boolean).map(text => {
+            const failed = /could not|unavailable/i.test(text)
+            return (
+              <div key={text} className={failed ? 'toast is-error' : 'toast'}>
+                <Icon name={failed ? 'close' : 'check'} size={18} />
+                <span>{text.replace(/^(Mini-lesson|Assignment) rewards: /, (_, kind) => `${kind} reward: `)}</span>
+              </div>
+            )
+          })}
         </div>
-        <nav aria-label="Main">{NAV.map(navBtn)}</nav>
-        <div className="side-bottom">{navBtn(['account', 'Account'])}</div>
-      </aside>
-      <main className="main">
-        {miniRewardNotice && <p role="status" style={{ margin: '8px 18px', color: 'var(--green)' }}>{miniRewardNotice}</p>}
-        {assignmentRewardNotice && (
-          <p role="status" style={{ margin: '8px 18px' }}>
-            {assignmentRewardNotice}
-          </p>
-        )}
         {page === 'home' && (
           <Home
             user={user}
@@ -581,6 +584,7 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
             cash={cash}
             xp={xp}
             lessons={lessons}
+            miniProgress={miniProgress}
             setPage={setPage}
             onOpenLesson={openLesson}
             classes={classes}
@@ -620,7 +624,6 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
         {page === 'achievements' && <Achievements token={token} />}
         {page === 'links' && <Links links={links} />}
         {page === 'account' && <Account user={user} classes={classes} xp={xp} onJoin={() => setJoinOpen(true)} onLogout={onLogout} />}
-      </main>
       {exitTarget !== null && (
         <div className="q-exit-overlay">
           <div
@@ -631,8 +634,7 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
             aria-describedby="quiz-exit-description"
           >
             <h2 id="quiz-exit-title">Leave this quiz?</h2>
-            <p id="quiz-exit-description">You haven't completed this quiz. If you leave now, your current attempt will receive a score of 0%, and you'll need to retake the quiz.</p>
-            <p>Are you sure you want to leave?</p>
+            <p id="quiz-exit-description">If you leave now, this attempt counts as 0% and you'll need to retake the quiz to pass.</p>
             {exitError && (
               <p role="alert" className="loss">
                 {exitError}
@@ -648,7 +650,7 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
                   setExitError('')
                 }}
               >
-                Go Back
+                Keep going
               </button>
               <button
                 type="button"
@@ -656,7 +658,7 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
                 disabled={exitSaving}
                 onClick={confirmQuizExit}
               >
-                {exitSaving ? 'Saving...' : 'I Understand'}
+                {exitSaving ? 'Saving…' : 'Leave and score 0%'}
               </button>
             </div>
           </div>
@@ -665,6 +667,6 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
       {joinOpen && (
         <JoinModal onJoin={handleJoinClass} onClose={() => setJoinOpen(false)} initialCode={initialJoinCode} />
       )}
-    </div>
+    </Shell>
   )
 }

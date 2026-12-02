@@ -298,7 +298,7 @@ export default function Login({ onLogin, onSignup, onGoogleLogin }) {
               </p>
               <p className="form-copy muted">Didn't receive the email?</p>
               <button type="button" className="text-link" onClick={resendVerification} disabled={resending}>
-                {resending ? 'Requesting...' : 'Resend Verification Email'}
+                {resending ? 'Requesting...' : 'Resend verification email'}
               </button>
               {resendMessage && <p className="form-copy muted" role="status">{resendMessage}</p>}
               <button type="button" className="text-link" onClick={() => goTo('login')}>Back to login</button>
@@ -321,7 +321,7 @@ export default function Login({ onLogin, onSignup, onGoogleLogin }) {
                   </div>
                   {error && <p className="form-error" role="alert">{error}</p>}
                   <button className="sign-in-button" type="submit" disabled={submitting}>
-                    {submitting ? 'Requesting...' : 'Send Reset Link'}
+                    {submitting ? 'Requesting...' : 'Send reset link'}
                   </button>
                 </>
               )}
@@ -415,7 +415,7 @@ export default function Login({ onLogin, onSignup, onGoogleLogin }) {
               {error && <p className="form-error" role="alert">{error}</p>}
 
               <button className="sign-in-button" type="submit" disabled={submitting}>
-                {submitting ? (signup ? 'Creating account…' : 'Signing in…') : (signup ? 'Get Started' : 'Sign in')}
+                {submitting ? (signup ? 'Creating account…' : 'Signing in…') : (signup ? 'Create account' : 'Sign in')}
               </button>
 
               <div className="google-login-area">
@@ -429,7 +429,7 @@ export default function Login({ onLogin, onSignup, onGoogleLogin }) {
               <p className="create-account">
                 <span className="account-question">{signup ? 'Already have an account?' : "Don't have an account?"}</span>
                 <button type="button" className="text-link" onClick={() => goTo(signup ? 'login' : 'signup')}>
-                  {signup ? 'Log in' : 'Sign Up'}
+                  {signup ? 'Log in' : 'Sign up'}
                 </button>
               </p>
             </>

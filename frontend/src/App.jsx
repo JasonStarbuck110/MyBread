@@ -316,7 +316,7 @@ export default function App() {
   }
 
   if (checkingAuth) {
-    return <p>Checking your session...</p>
+    return <p className="app-loading" role="status">Signing you in…</p>
   }
   if (!user) {
     return <Login onLogin={handleLogin} onSignup={handleSignup} onGoogleLogin={handleGoogleLogin} />

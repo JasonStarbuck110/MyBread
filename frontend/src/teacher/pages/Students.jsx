@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ProgressBar from '../components/ProgressBar'
+import Icon from '../../shared/icons'
 import { LESSONS } from '../../student/lessonModule/catalog'
 
 const EMPTY_CLASSES = []
@@ -80,7 +81,7 @@ export default function Students({ token, classes = EMPTY_CLASSES, classesLoadin
 			<div className="t-page-header">
 				<div>
 					<h1>Students</h1>
-					<p>Click a student to see their lessons and portfolio.</p>
+					<p>Select a student to see their lessons, quiz scores, and portfolio.</p>
 				</div>
 			</div>
 			<div className="t-card">
@@ -94,7 +95,7 @@ export default function Students({ token, classes = EMPTY_CLASSES, classesLoadin
 					/>
 					<select aria-label="Filter students" value={filter} onChange={event => setFilter(event.target.value)}>
 						<option value="all">All students</option>
-						<option value="help">Quiz average below 70%</option>
+						<option value="help">Needs help (quiz average under 70%)</option>
 					</select>
 					<select aria-label="Filter by class" value={classFilter} onChange={event => setClassFilter(event.target.value)}>
 						<option value="all">All classes</option>
@@ -103,11 +104,12 @@ export default function Students({ token, classes = EMPTY_CLASSES, classesLoadin
 						))}
 					</select>
 					<button className="t-btn t-btn-outline" type="button" onClick={() => setRefresh(value => value + 1)}>
+						<Icon name="refresh" size={16} />
 						Refresh
 					</button>
 				</div>
-				{busy && <p role="status">Loading student reports...</p>}
-				{currentError && <p role="alert">{currentError}</p>}
+				{busy && <p role="status" className="t-gray">Loading student reports…</p>}
+				{currentError && <p role="alert" className="alert">{currentError}</p>}
 				{!busy && !currentError && classes.length === 0 && (
 					<div className="t-nothing-here">Create a class to start enrolling students.</div>
 				)}
@@ -117,7 +119,7 @@ export default function Students({ token, classes = EMPTY_CLASSES, classesLoadin
 					</div>
 				)}
 				{!busy && !currentError && list.length > 0 && (
-					<table>
+					<div className="table-wrap"><table>
 						<thead>
 							<tr>
 								<th>Student</th>
@@ -160,7 +162,7 @@ export default function Students({ token, classes = EMPTY_CLASSES, classesLoadin
 												<span className="t-small">{completed}/{LESSONS.length}</span>
 											</div>
 										</td>
-										<td>{student.quizAverage === null ? '—' : `${student.quizAverage}%`}</td>
+										<td>{student.quizAverage === null ? <span className="t-gray">No quizzes</span> : <span className={student.quizAverage < 70 ? 'chip warn plain' : 'chip ok plain'}>{student.quizAverage}%</span>}</td>
 										<td>
 											{typeof portfolioValue === 'number'
 												? formatCents(portfolioValue)
@@ -170,7 +172,7 @@ export default function Students({ token, classes = EMPTY_CLASSES, classesLoadin
 								)
 							})}
 						</tbody>
-					</table>
+					</table></div>
 				)}
 			</div>
 		</>

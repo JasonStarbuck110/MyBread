@@ -1,4 +1,5 @@
 import ProgressBar from '../components/ProgressBar'
+import Icon from '../../shared/icons'
 import useTeacherStocks from '../useTeacherStocks'
 import { formatMoney, formatChange, getInitials, percent } from '../helpers'
 
@@ -24,17 +25,18 @@ export default function Stocks({ openStudent, token, classes, classesLoading, cl
       <div className="t-page-header">
         <div>
           <h1>Stocks</h1>
-          <p>How the class is doing in the stock simulator. None of this is real money.</p>
+          <p>How your students are doing in the stock simulator. All money here is simulated.</p>
         </div>
+        {!loading && !error && (
+          <button className="t-btn t-btn-outline" type="button" onClick={refresh}>
+            <Icon name="refresh" size={16} />
+            Refresh
+          </button>
+        )}
       </div>
-      {loading && <p role="status">Loading student portfolios...</p>}
-      {error && <p role="alert">{error}</p>}
-      {!loading && !error && (
-        <button className="t-btn t-btn-outline" type="button" onClick={refresh}>
-          Refresh portfolios
-        </button>
-      )}
-      <div className="t-four-columns" style={{ marginBottom: 22 }}>
+      {loading && <p role="status" className="t-gray">Loading student portfolios…</p>}
+      {error && <p role="alert" className="alert">{error}</p>}
+      <div className="t-four-columns">
         <div className="t-card t-number-card">
           <div className="t-label">Class total</div>
           <div className="t-number">
@@ -60,13 +62,6 @@ export default function Stocks({ openStudent, token, classes, classesLoading, cl
           <div className="t-note">Purchases and sales</div>
         </div>
       </div>
-      <div className="t-card">
-        <h2>Class average portfolio</h2>
-        <p className="t-small t-gray" style={{ marginTop: 12 }}>
-          Historical class portfolio values are not yet recorded.
-          Current portfolio information is available below.
-        </p>
-      </div>
       <div className="t-two-columns">
         <div className="t-card">
           <h2>Most owned stocks</h2>
@@ -80,7 +75,7 @@ export default function Stocks({ openStudent, token, classes, classesLoading, cl
               <b style={{ textAlign: 'right' }}>{item.count}</b>
             </div>
           ))}
-          <p className="t-small t-gray" style={{ marginTop: 10 }}>Number of students who own each stock.</p>
+          <p className="t-small t-gray t-foot">Bars show how many students own each stock.</p>
         </div>
         <div className="t-card">
           <h2>Top portfolios</h2>
@@ -90,14 +85,14 @@ export default function Stocks({ openStudent, token, classes, classesLoading, cl
           {ranked.map((student, i) => {
             const profit = student.portfolio.gainCents / 100
             return (
-              <div className="t-row" key={student.id} style={{ cursor: 'pointer' }} onClick={() => openStudent(student)}>
+              <button type="button" className="t-row t-row-button" key={student.id} onClick={() => openStudent(student)}>
                 <div className={'t-initials ' + (i < 3 ? 't-rank' : '')}>{i + 1}</div>
                 <div className="t-row-text">
                   <div className="t-row-title">{student.name}</div>
                   <div className="t-row-subtitle">{formatMoney(student.portfolio.totalCents / 100)}</div>
                 </div>
                 <b className={profit >= 0 ? 't-green' : 't-red'}>{formatChange(profit)}</b>
-              </div>
+              </button>
             )
           })}
         </div>

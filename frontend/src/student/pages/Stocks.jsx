@@ -5,7 +5,7 @@ import { STOCKS, money } from '../data'
 import { fetchQuote, tradeStock, searchStocks } from '../tradingApi'
 import './stocks.css'
 
-const SLICE_TONES = ['#153d31', '#3d6b4d', '#6f9a6a', '#a3c48d', '#d8c47e']
+const SLICE_TONES = ['#1e6a55', '#5f9a7c', '#a9c79a', '#f2b04a', '#c9782f']
 
 export default function Stocks({ cash, holdings, total, stockValue, gain, backendPrices, portfolioError, refreshPortfolio }) {
   const [query, setQuery] = useState('')
@@ -118,7 +118,7 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
         <h1>Stocks</h1>
         <p>Practice investing with simulated cash. Nothing here is real money.</p>
       </header>
-      {portfolioError && <p className="loss" role="alert">Trading backend unavailable: {portfolioError}. Start the backend to load your portfolio.</p>}
+      {portfolioError && <p className="alert" role="alert">Your portfolio could not load: {portfolioError}. Trading is paused until it reconnects.</p>}
 
       <section className="panel loaf" aria-labelledby="loaf-total">
         <div className="loaf-head">
@@ -155,9 +155,9 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
             </ul>
           </>
         ) : (
-          <p className="muted">Your portfolio is empty. Complete lessons to earn simulated cash to invest.</p>
+          <p className="empty">Your portfolio is empty. Finish a lesson to earn your first simulated cash.</p>
         )}
-        <p className="note">Complete lessons to earn more simulated cash.</p>
+        <p className="note">This is simulated money. Finish lessons to earn more cash to invest.</p>
       </section>
 
       <div className="stocks-layout">
@@ -170,7 +170,7 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
           <section className="panel ticket" aria-labelledby="ticket-title">
             <h3 id="ticket-title">Simulated trade</h3>
             {!ticker ? (
-              <p className="ticket-empty">Pick a stock from your holdings or from Discover stocks to trade it here.</p>
+              <p className="ticket-empty">Choose Trade next to any stock to buy or sell it here.</p>
             ) : (
               <form onSubmit={submit}>
                 <div className="ticket-stock">

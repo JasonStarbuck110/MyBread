@@ -6,11 +6,11 @@ export default {
   "due": null,
   "screens": [
     {
-      "title": "4.1 — Researching Companies",
+      "title": "4.1: Researching Companies",
       "videoUrl": null,
       "sections": [
         {
-          "title": "4.1 — Researching Companies",
+          "title": "4.1: Researching Companies",
           "reading": [
             "Research begins with understanding what a company sells, how it earns revenue, and whether it makes a profit. A business can have strong sales but weak profits if its costs are high.",
             "Public companies file annual 10-K reports and quarterly 10-Q reports with the SEC. Investors can locate many of these filings in the EDGAR database. Reports include financial statements, risk factors, and discussion of the company’s operations.",
@@ -20,7 +20,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC — Using EDGAR to Research Investments",
+              "title": "SEC: Using EDGAR to Research Investments",
               "url": "https://www.investor.gov/introduction-investing/getting-started/researching-investments/using-edgar-research-investments"
             }
           ]
@@ -40,11 +40,11 @@ export default {
       }
     },
     {
-      "title": "4.2 — Reading Stock Charts",
+      "title": "4.2: Reading Stock Charts",
       "videoUrl": null,
       "sections": [
         {
-          "title": "4.2 — Reading Stock Charts",
+          "title": "4.2: Reading Stock Charts",
           "reading": [
             "A stock chart shows price changes over a selected period. The horizontal axis usually represents time and the vertical axis represents price. Comparing several time ranges can help distinguish a one-day move from a multi-year trend.",
             "Suppose a stock increased from $40 to $50 over one year but fell from $55 to $50 over the last month. Both observations can be true. Selecting only the more favorable time range may create a misleading impression.",
@@ -54,7 +54,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Stocks",
+              "title": "SEC Investor.gov: Stocks",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"
             }
           ]
@@ -74,11 +74,11 @@ export default {
       }
     },
     {
-      "title": "4.3 — Diversification",
+      "title": "4.3: Diversification",
       "videoUrl": null,
       "sections": [
         {
-          "title": "4.3 — Diversification",
+          "title": "4.3: Diversification",
           "reading": [
             "Diversification means spreading investments across different holdings to reduce dependence on any single one. For example, putting all $1,000 into one stock means a 50% price decline could erase $500 of market value.",
             "If the same $1,000 were split equally among ten unrelated stocks and only one fell by 50% while the others stayed flat, the portfolio would decline by $50, or 5%. This simplified example illustrates why concentration can matter.",
@@ -112,11 +112,11 @@ export default {
       }
     },
     {
-      "title": "4.4 — Long-Term and Short-Term Approaches",
+      "title": "4.4: Long-Term and Short-Term Approaches",
       "videoUrl": null,
       "sections": [
         {
-          "title": "4.4 — Long-Term and Short-Term Approaches",
+          "title": "4.4: Long-Term and Short-Term Approaches",
           "reading": [
             "Long-term investing generally means holding assets for years or decades to pursue goals such as retirement. Short-term trading attempts to benefit from more immediate changes in price and may involve frequent transactions.",
             "Frequent trading creates exposure to short-term volatility, transaction costs, and potentially taxes on gains. A short-term trader must be correct about timing as well as investment selection. Even experienced traders can lose money.",
@@ -150,11 +150,11 @@ export default {
       }
     },
     {
-      "title": "4.5 — Avoiding Mistakes and Scams",
+      "title": "4.5: Avoiding Mistakes and Scams",
       "videoUrl": null,
       "sections": [
         {
-          "title": "4.5 — Avoiding Mistakes and Scams",
+          "title": "4.5: Avoiding Mistakes and Scams",
           "reading": [
             "Investors sometimes make decisions from excitement or fear rather than research. Buying because a stock is trending online or selling solely because its price fell can conflict with a long-term plan.",
             "Be skeptical of claims that an investment offers unusually high guaranteed returns with no risk. Real investments can lose money, and promises that sound too good to be true may signal fraud.",
@@ -164,7 +164,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Save and Invest",
+              "title": "SEC Investor.gov: Save and Invest",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/save-and-invest"
             },
             {

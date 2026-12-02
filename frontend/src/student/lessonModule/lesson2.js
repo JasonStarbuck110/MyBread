@@ -6,11 +6,11 @@ export default {
   "due": null,
   "screens": [
     {
-      "title": "2.1 — What Is a Stock?",
+      "title": "2.1: What Is a Stock?",
       "videoUrl": null,
       "sections": [
         {
-          "title": "2.1 — What Is a Stock?",
+          "title": "2.1: What Is a Stock?",
           "reading": [
             "A share of stock represents partial ownership of a company. Buying a share makes you a shareholder. Some shares provide voting rights, and some companies pay dividends, but neither voting power nor dividends are identical across every stock.",
             "Companies may issue shares to raise money for expansion or other business needs. Investors buy shares hoping their value will increase or that the business will distribute profits over time.",
@@ -20,7 +20,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Stocks",
+              "title": "SEC Investor.gov: Stocks",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"
             }
           ]
@@ -40,11 +40,11 @@ export default {
       }
     },
     {
-      "title": "2.2 — How Stock Markets Work",
+      "title": "2.2: How Stock Markets Work",
       "videoUrl": null,
       "sections": [
         {
-          "title": "2.2 — How Stock Markets Work",
+          "title": "2.2: How Stock Markets Work",
           "reading": [
             "Stock markets allow investors to trade ownership in publicly traded companies. Exchanges such as the New York Stock Exchange and Nasdaq provide marketplaces for securities, while brokerages give individual investors access to trading.",
             "When you enter an order through a brokerage, the broker sends it for execution. Buyers offer prices they will pay and sellers offer prices they will accept. A transaction can occur when the prices and available quantities match.",
@@ -54,7 +54,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC — Understanding Order Types, Investor Bulletin (2017)",
+              "title": "SEC: Understanding Order Types, Investor Bulletin (2017)",
               "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-14"
             }
           ]
@@ -74,11 +74,11 @@ export default {
       }
     },
     {
-      "title": "2.3 — Why Stock Prices Change",
+      "title": "2.3: Why Stock Prices Change",
       "videoUrl": null,
       "sections": [
         {
-          "title": "2.3 — Why Stock Prices Change",
+          "title": "2.3: Why Stock Prices Change",
           "reading": [
             "Stock prices change as buyers and sellers reassess what a business may earn in the future. Company earnings, product launches, competition, and changes in leadership can influence these expectations.",
             "Economic conditions matter too. Interest rates, inflation, employment, and consumer spending can affect how much companies sell and how profitable they may become. News can change market sentiment quickly even when a company’s operations have not yet changed.",
@@ -88,7 +88,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Stocks",
+              "title": "SEC Investor.gov: Stocks",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"
             },
             {
@@ -112,11 +112,11 @@ export default {
       }
     },
     {
-      "title": "2.4 — Capital Gains and Dividends",
+      "title": "2.4: Capital Gains and Dividends",
       "videoUrl": null,
       "sections": [
         {
-          "title": "2.4 — Capital Gains and Dividends",
+          "title": "2.4: Capital Gains and Dividends",
           "reading": [
             "Investors may benefit from stocks in two major ways: increases in share prices and dividend payments. A capital gain occurs when you sell an investment for more than its purchase price. If you buy five shares at $20 and later sell them at $25, the gain is $25 in total before costs and taxes.",
             "A dividend is a distribution that some companies pay to shareholders, often in cash. Not all companies pay dividends, and payments can be reduced or stopped. If you own ten eligible shares and a company pays $0.50 per share, you receive $5.",
@@ -126,7 +126,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Stocks",
+              "title": "SEC Investor.gov: Stocks",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"
             }
           ]
@@ -146,11 +146,11 @@ export default {
       }
     },
     {
-      "title": "2.5 — Reading Stock Quotes",
+      "title": "2.5: Reading Stock Quotes",
       "videoUrl": null,
       "sections": [
         {
-          "title": "2.5 — Reading Stock Quotes",
+          "title": "2.5: Reading Stock Quotes",
           "reading": [
             "A stock quote usually includes a ticker symbol, last traded price, daily price change, and trading volume. A ticker is an abbreviation used to identify a security on an exchange.",
             "The daily change commonly compares the last price with the previous closing price. If a stock closed at $48 and now trades at $50, its price increase is $2, or about 4.17%. Trading volume describes how many shares changed hands over a given period; high volume means more trading activity, not necessarily a good investment.",
@@ -160,7 +160,7 @@ export default {
           ],
           "sources": [
             {
-              "title": "SEC Investor.gov — Stocks",
+              "title": "SEC Investor.gov: Stocks",
               "url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"
             },
             {

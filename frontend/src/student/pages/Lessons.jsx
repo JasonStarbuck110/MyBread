@@ -4,7 +4,36 @@ import {
   hasCompletedMini,
   moduleMiniCount
 } from '../lessonModule/moduleProgress'
+import Icon from '../../shared/icons'
 import '../lessons.css'
+
+// "1.1: Introduction to Investing" -> "Introduction to Investing"
+const cleanTitle = title => String(title || '').replace(/^\s*\d+\.\d+\s*[:—–-]\s*/, '')
+
+function shortDate(date) {
+  if (!date) return null
+  const parsed = new Date(`${String(date).slice(0, 10)}T12:00:00`)
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+}
+
+function AssignmentTags({ assignments, id, index, kind }) {
+  const matches = assignments.filter(assignment =>
+    Number(assignment.moduleId) === Number(id) &&
+    assignment.kind === kind &&
+    (kind !== 'mini' || Number(assignment.sectionIndex) === index)
+  )
+  if (matches.length === 0) return null
+
+  return matches.map(assignment => {
+    const done = ['rewarded', 'completed', 'previously_completed'].includes(assignment.completionStatus)
+    const due = shortDate(assignment.dueDate)
+    return (
+      <span key={assignment._id} className={done ? 'chip ok' : 'chip next'}>
+        {done ? 'Assignment done' : `Assigned${due ? `, due ${due}` : ''}`}
+      </span>
+    )
+  })
+}
 
 export default function Lessons({
   lessons,
@@ -14,37 +43,9 @@ export default function Lessons({
   assignments = [],
   assignmentsError = ''
 }) {
-  const [openModules, setOpenModules] = useState([1])
-
-  const assignmentLabel = (id, index, kind) => {
-    const matches = assignments.filter(assignment =>
-      Number(assignment.moduleId) === Number(id) &&
-      assignment.kind === kind &&
-      (kind !== 'mini' || Number(assignment.sectionIndex) === index)
-    )
-
-    return matches.map(assignment => {
-      const due = assignment.dueDate ? String(assignment.dueDate).slice(0, 10) : 'Not specified'
-      const status = assignment.completionStatus === 'rewarded'
-        ? 'Reward earned'
-        : assignment.completionStatus === 'previously_completed'
-          ? 'Completed before assignment — no reward'
-          : assignment.completionStatus === 'completed'
-            ? 'Completed — reward pending'
-            : 'Assigned'
-
-      return (
-        ` · ${status}` +
-        ` · Due ${due}` +
-        ` · ${assignment.rewardXp || 0} XP` +
-        ` + $${((assignment.rewardCashCents || 0) / 100).toFixed(2)}`
-      )
-    }).join('')
-  }
-
-  // "1.1 — Introduction to Investing" -> "Introduction to Investing"
-  const cleanTitle = title =>
-    String(title || '').replace(/^\s*\d+\.\d+\s*[—–-]\s*/, '')
+  const firstOpen = lessons.find(l => l.status === 'next')?.id ?? lessons[0]?.id
+  const [openModules, setOpenModules] = useState(firstOpen ? [firstOpen] : [])
+  const passed = lessons.filter(l => l.status === 'done').length
 
   const toggle = id => {
     setOpenModules(previous =>
@@ -57,179 +58,136 @@ export default function Lessons({
   return (
     <div className="lessons-page">
       <header className="page-head">
-        <div className="learning-path-label">YOUR LEARNING PATH</div>
         <h1>Lessons</h1>
-        <p>Complete each mini-lesson and knowledge check. Pass each module quiz with 4 out of 5 correct.</p>
-        {assignmentsError && (
-          <p role="alert">{assignmentsError}</p>
-        )}
+        <p>
+          Each module has short mini-lessons with a quick check, then a 5-question quiz.
+          Get 4 right to pass and unlock the next module.
+        </p>
+        <p className="lessons-summary"><strong>{passed} of {lessons.length}</strong> modules passed</p>
+        {assignmentsError && <p role="alert" className="alert">{assignmentsError}</p>}
       </header>
-      <section>
-        <div className="module-list">
-          {lessons.map(lesson => {
-            const count = moduleMiniCount(lesson, miniProgress)
-            const total = lesson.screens.length
-            const isOpen = openModules.includes(lesson.id)
-            const moduleLocked = lesson.status === 'todo'
-            const quizUnlocked = !moduleLocked && allMinisComplete(lesson, miniProgress)
-            const hasAttempts =
-              Number.isFinite(lesson.attemptCount) &&
-              lesson.attemptCount > 0
 
-            return (
-              <div
-                key={lesson.id}
-                className="module-card"
-              >
+      <ol className="module-list">
+        {lessons.map(lesson => {
+          const count = moduleMiniCount(lesson, miniProgress)
+          const total = lesson.screens.length
+          const isOpen = openModules.includes(lesson.id)
+          const moduleLocked = lesson.status === 'todo'
+          const quizUnlocked = !moduleLocked && allMinisComplete(lesson, miniProgress)
+          const hasAttempts = Number.isFinite(lesson.attemptCount) && lesson.attemptCount > 0
+          const state = lesson.status === 'done' ? 'done' : moduleLocked ? 'locked' : 'next'
+          const panelId = `module-${lesson.id}-contents`
+
+          return (
+            <li key={lesson.id} className={`module-card is-${state}`}>
+              <span className="module-step" aria-hidden="true">
+                {state === 'done' ? <Icon name="check" size={18} /> : state === 'locked' ? <Icon name="lock" size={16} /> : lesson.id}
+              </span>
+              <div className="module-body">
                 <button
                   type="button"
                   className="module-heading"
                   onClick={() => toggle(lesson.id)}
                   aria-expanded={isOpen}
+                  aria-controls={panelId}
                 >
-                  <span>
-                    <span className="module-eyebrow">
-                      MODULE {String(lesson.id).padStart(2, '0')}
-                    </span>
-                    <strong className="module-title">
+                  <span className="module-heading-text">
+                    <span className="module-title">
+                      <span className="visually-hidden">Module {lesson.id}: </span>
                       {lesson.title}
-                    </strong>
-                    <small>
-                      {count}/{total} mini-lessons complete
-                      {assignmentLabel(
-                        lesson.id,
-                        null,
-                        'module'
-                      )}
-                      {lesson.status === 'done'
-                        ? ' · Quiz passed'
-                        : moduleLocked
-                          ? ' · Locked'
-                          : ''}
-                    </small>
+                    </span>
+                    <span className="module-meta">
+                      <span className={state === 'done' ? 'chip ok' : state === 'next' ? 'chip next' : 'chip'}>
+                        {state === 'done' ? 'Passed' : state === 'next' ? 'Up next' : 'Locked'}
+                      </span>
+                      <span className="module-count">{count} of {total} mini-lessons</span>
+                      <AssignmentTags assignments={assignments} id={lesson.id} index={null} kind="module" />
+                    </span>
+                    <span className="module-bar" aria-hidden="true">
+                      {lesson.screens.map((_, i) => (
+                        <span key={i} className={hasCompletedMini(miniProgress, lesson.id, i) ? 'on' : ''} />
+                      ))}
+                    </span>
                   </span>
-                  <span aria-hidden="true">
-                    {isOpen ? '−' : '+'}
-                  </span>
+                  <Icon name="chevron" size={20} className="module-toggle" />
                 </button>
+
                 {isOpen && (
-                  <div className="module-contents">
-                    {(lesson.screens || []).map((screen, index) => {
-                      const complete = hasCompletedMini(
-                        miniProgress,
-                        lesson.id,
-                        index
-                      )
-                      const unlocked =
-                        !moduleLocked &&
-                        (
-                          index === 0 ||
-                          hasCompletedMini(
-                            miniProgress,
-                            lesson.id,
-                            index - 1
-                          )
+                  <div className="module-contents" id={panelId}>
+                    {moduleLocked && (
+                      <p className="module-locked-note">Pass the Module {lesson.id - 1} quiz to unlock this module.</p>
+                    )}
+                    <ul className="module-items">
+                      {(lesson.screens || []).map((screen, index) => {
+                        const complete = hasCompletedMini(miniProgress, lesson.id, index)
+                        const unlocked = !moduleLocked && (index === 0 || hasCompletedMini(miniProgress, lesson.id, index - 1))
+                        const current = unlocked && !complete
+                        return (
+                          <li className={`module-item${current ? ' is-current' : ''}${!unlocked ? ' is-locked' : ''}`} key={index}>
+                            <span className={`module-item-mark${complete ? ' is-done' : ''}`} aria-hidden="true">
+                              {complete ? <Icon name="check" size={14} /> : !unlocked ? <Icon name="lock" size={13} /> : `${lesson.id}.${index + 1}`}
+                            </span>
+                            <span className="module-item-text">
+                              <strong>{cleanTitle(screen.title)}</strong>
+                              <small>
+                                {complete ? 'Completed' : unlocked ? 'Ready to start' : 'Finish the one before it first'}
+                              </small>
+                              <span className="module-item-tags">
+                                <AssignmentTags assignments={assignments} id={lesson.id} index={index} kind="mini" />
+                              </span>
+                            </span>
+                            {unlocked && (
+                              <button
+                                type="button"
+                                className={complete ? 'btn ghost small' : 'btn small'}
+                                onClick={() => onOpenMini(lesson.id, index)}
+                                aria-label={`${complete ? 'Review' : 'Start'} ${cleanTitle(screen.title)}`}
+                              >
+                                {complete ? 'Review' : 'Start'}
+                              </button>
+                            )}
+                          </li>
                         )
-                      return (
-                        <div
-                          className="module-item"
-                          key={index}
-                        >
-                          <span className="module-item-num">
-                            {lesson.id}.{index + 1}
-                          </span>
-                          <span className="module-item-text">
-                            <strong>{cleanTitle(screen.title)}</strong>
-                            <small>
-                              {complete
-                                ? 'Completed'
-                                : unlocked
-                                  ? 'Ready to learn'
-                                  : 'Locked'}
-                              {assignmentLabel(
-                                lesson.id,
-                                index,
-                                'mini'
-                              )}
-                            </small>
-                          </span>
-                          <button
-                            type="button"
-                            className="lesson-btn"
-                            disabled={!unlocked}
-                            onClick={() =>
-                              onOpenMini(lesson.id, index)
-                            }
-                          >
-                            {complete
-                              ? 'Review'
-                              : unlocked
-                                ? 'Start'
-                                : 'Locked'}
-                          </button>
-                        </div>
-                      )
-                    })}
-                    <div className="module-item module-quiz">
+                      })}
+                    </ul>
+
+                    <div className={`module-quiz${quizUnlocked && lesson.status !== 'done' ? ' is-ready' : ''}`}>
                       <span className="module-item-text">
-                        <strong>
-                          Module {lesson.id} Quiz
-                        </strong>
+                        <strong>Module {lesson.id} quiz</strong>
                         <small>
                           {lesson.status === 'done'
-                            ? 'Passed'
+                            ? 'Passed. Retake any time to practice.'
                             : quizUnlocked
-                              ? '5 questions · 80% to pass'
-                              : 'Finish all five mini-lessons to unlock'}
-                          {hasAttempts && (
-                            <>
-                              {Number.isFinite(lesson.bestScore) && (
-                                <span>
-                                  {' · Best score: '}
-                                  {lesson.bestScore}%
-                                </span>
-                              )}
-                              {Number.isFinite(lesson.latestScore) && (
-                                <span>
-                                  {' · Latest attempt: '}
-                                  {lesson.latestScore}%
-                                </span>
-                              )}
-                              <span>
-                                {' · Attempts: '}
-                                {lesson.attemptCount}
-                              </span>
-                            </>
-                          )}
-                          {assignmentLabel(
-                            lesson.id,
-                            null,
-                            'quiz'
-                          )}
+                              ? '5 questions. Get 4 right to pass.'
+                              : `Unlocks after all ${total} mini-lessons.`}
                         </small>
+                        {hasAttempts && (
+                          <span className="module-quiz-scores">
+                            {Number.isFinite(lesson.bestScore) && <span>Best <strong>{lesson.bestScore}%</strong></span>}
+                            {Number.isFinite(lesson.latestScore) && <span>Last <strong>{lesson.latestScore}%</strong></span>}
+                            <span>{lesson.attemptCount} {lesson.attemptCount === 1 ? 'attempt' : 'attempts'}</span>
+                          </span>
+                        )}
+                        <span className="module-item-tags">
+                          <AssignmentTags assignments={assignments} id={lesson.id} index={null} kind="quiz" />
+                        </span>
                       </span>
                       <button
                         type="button"
-                        className="lesson-btn"
+                        className={lesson.status === 'done' ? 'btn ghost small' : 'btn small'}
                         disabled={!quizUnlocked}
-                        onClick={() =>
-                          onOpenQuiz(lesson.id)
-                        }
+                        onClick={() => onOpenQuiz(lesson.id)}
                       >
-                        {lesson.status === 'done'
-                          ? 'Retake'
-                          : quizUnlocked
-                            ? 'Take quiz'
-                            : 'Locked'}
+                        {lesson.status === 'done' ? 'Retake quiz' : 'Take quiz'}
                       </button>
                     </div>
                   </div>
                 )}
               </div>
-            )
-          })}
-        </div>
-      </section>
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }

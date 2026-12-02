@@ -1,18 +1,18 @@
 /* Login */
 .login { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
-.login-art { background: #153d31; color: var(--cream); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem; text-align: center; }
-.login-art img { width: 160px; height: 160px; }
-.login-art h1 { color: var(--tan); font-size: 2.6rem; }
-.login-art p { max-width: 24ch; font-size: 1.2rem; margin: 0; }
-.login-form { background: var(--white); display: grid; place-items: center; padding: 2rem; }
-.login-form form { width: 100%; max-width: 380px; }
-.login-form h2 { font-size: 1.6rem; }
+.login-art { background: var(--crumb); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem; text-align: center; }
+.login-art img { width: 160px; height: 160px; border-radius: 28px; border: 4px solid #fff; transform: rotate(-4deg); }
+.login-art h1 { color: var(--ink); font-size: var(--t-3xl); font-weight: 800; }
+.login-art p { max-width: 24ch; font-size: var(--t-lg); margin: 0; color: #5a3b2a; }
+.login-form { background: var(--card); display: grid; place-items: center; padding: 2rem; }
+.login-form form, .login-form .verify-panel { width: 100%; max-width: 380px; display: grid; gap: 8px; }
+.login-form h2 { font-size: var(--t-2xl); margin-bottom: 8px; }
 .login-form .btn { width: 100%; margin-top: 0.5rem; }
 .pw { position: relative; }
 .pw input { padding-right: 4.5rem; }
-.show { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--green); font-weight: 700; cursor: pointer; padding: 0.25rem 0.5rem; }
+.show { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); background: none; border: 0; color: var(--mallard); font-weight: 650; cursor: pointer; padding: 0.25rem 0.5rem; }
 .remember { display: flex; align-items: center; gap: 0.5rem; margin: 0.75rem 0; font-size: 0.95rem; }
-.linkbtn { display: block; margin: 1rem auto 0; background: none; border: 0; color: var(--green); font-weight: 700; cursor: pointer; }
+.linkbtn { display: block; margin: 1rem 0 0; background: none; border: 0; color: var(--mallard); font-weight: 650; cursor: pointer; }
 .role-picker { border: 0; padding: 0; margin: 0.75rem 0; display: flex; gap: 0.5rem; }
 .role-picker legend { font-size: 0.9rem; margin-bottom: 0.25rem; padding: 0; color: var(--brown); }
 .role-picker label { flex: 1; text-align: center; padding: 0.55rem 0.7rem; border: 2px solid var(--tan); border-radius: 8px; background: var(--white); color: var(--ink); cursor: pointer; }
@@ -30,13 +30,13 @@
   .login-art p { display: none; }
 }
 
-/* New sign-in design — VerifyEmail / ResetPassword keep using the .login rules above. */
+/* New sign-in design. VerifyEmail / ResetPassword keep using the .login rules above. */
 .mybread-sign-in {
-  --mb-forest: #244637;
-  --mb-green: #345940;
-  --mb-muted: #626e60;
-  --mb-sans: "Inter", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-  --mb-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --mb-forest: var(--ink);
+  --mb-green: var(--mallard);
+  --mb-muted: var(--muted);
+  --mb-sans: var(--sans);
+  --mb-serif: var(--display);
   --k: 1px;
 
   display: flex;
@@ -45,7 +45,7 @@
   min-height: 100vh;
   min-height: 100dvh;
   padding: 16px;
-  background: #153d31;
+  background: var(--page);
   font-family: var(--mb-sans);
   color: var(--mb-forest);
 }
@@ -54,15 +54,16 @@
 .mybread-sign-in .brand-story {
   position: relative;
   overflow: hidden;
-  border-radius: 32px;
-  background: linear-gradient(135deg, #f4de9d 0%, #dcecab 50%, #9fceb5 100%);
+  border-radius: 28px;
+  background: var(--crumb);
 }
 
 .mybread-sign-in .mybread-wordmark {
   padding: 28px 28px 0;
+  font-family: var(--display);
   font-size: 30px;
-  font-weight: 600;
-  letter-spacing: -0.05em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1.24;
   color: var(--mb-forest);
 }
@@ -74,8 +75,8 @@
   padding: 20px 28px 32px;
   font-family: var(--mb-serif);
   font-size: clamp(32px, 6.5vw, 52px);
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1.05;
   color: var(--mb-forest);
 }
@@ -85,7 +86,6 @@
 .mybread-sign-in .brand-promise .em {
   position: relative;
   display: inline-block;
-  font-style: italic;
 }
 
 /* butter-yellow highlighter behind "money works" */
@@ -95,8 +95,8 @@
   inset: 0.2em -0.1em 0.14em -0.06em;
   z-index: -1;
   border-radius: 0.11em;
-  background: #fbe288;
-  opacity: 0.85;
+  background: var(--beak);
+  opacity: 0.55;
   transform: rotate(-2deg);
 }
 
@@ -107,22 +107,22 @@
 
 .mybread-sign-in .wide-orbit {
   left: 6.7%; top: 8%; width: 87.4%; height: 72.7%;
-  border: 1px solid #426e52;
+  border: 1px solid var(--crust);
   border-radius: 50%;
-  opacity: 0.3;
+  opacity: 0.25;
 }
 
 .mybread-sign-in .inner-orbit {
   left: 13.4%; top: 14.8%; width: 73.9%; height: 59.2%;
-  border: 1px solid #426e52;
+  border: 1px solid var(--crust);
   border-radius: 50%;
-  opacity: 0.18;
+  opacity: 0.15;
 }
 
 .mybread-sign-in .apricot-backing-card {
   left: 50%; top: 13.8%; width: 37.1%; height: 70.1%;
   border-radius: 24px;
-  background: #f3b99b;
+  background: var(--beak);
   transform: rotate(-8deg);
 }
 
@@ -133,8 +133,8 @@
   box-sizing: border-box;
   padding: 0.94%;
   border-radius: 8.5%;
-  background: #fffcf5;
-  box-shadow: 0 14px 30px rgba(27, 67, 49, 0.22);
+  background: #fff;
+  box-shadow: 0 14px 30px rgba(90, 59, 42, 0.22);
   transform: rotate(8deg);
 }
 
@@ -149,8 +149,8 @@
 .mybread-sign-in .translucent-paper {
   left: 55.5%; top: 10.4%; width: 15.1%; height: 8.3%;
   border-radius: 2px;
-  background: #f9e9ba;
-  opacity: 0.8;
+  background: var(--mallard-soft);
+  opacity: 0.85;
   transform: rotate(8deg);
 }
 
@@ -159,15 +159,15 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--mb-forest);
-  box-shadow: 0 8px 18px rgba(27, 67, 49, 0.18);
+  background: var(--mallard);
+  box-shadow: 0 8px 18px rgba(30, 106, 85, 0.25);
   transform: rotate(-12deg);
 }
 
 .mybread-sign-in .token-inset-border {
   position: absolute;
   inset: 7.1%;
-  border: 1px solid #dceaab;
+  border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 50%;
 }
 
@@ -175,25 +175,25 @@
   position: relative;
   font-family: var(--mb-serif);
   font-size: 72px;
+  font-weight: 800;
   line-height: 1;
-  color: #e9f0bf;
+  color: #fff;
 }
 
 /* Form card */
 .mybread-sign-in .sign-in-form {
   padding: calc(64 * var(--k)) calc(64 * var(--k)) calc(80 * var(--k));
-  border: 1px solid #fff;
-  border-radius: calc(32 * var(--k));
-  background: #fffefa;
-  box-shadow: 0 20px 60px rgba(13, 44, 33, 0.15);
+  border: 1px solid var(--line);
+  border-radius: calc(28 * var(--k));
+  background: var(--card);
 }
 
 .mybread-sign-in .sign-in-heading {
   margin: 0 0 calc(48 * var(--k));
-  font-family: var(--mb-sans);
-  font-size: calc(48 * var(--k));
-  font-weight: 600;
-  letter-spacing: -0.05em;
+  font-family: var(--display);
+  font-size: calc(44 * var(--k));
+  font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1.083;
   color: var(--mb-forest);
 }
@@ -214,9 +214,9 @@
 
 .mybread-sign-in .sf-field label {
   font-size: calc(16 * var(--k));
-  font-weight: 500;
+  font-weight: 600;
   line-height: calc(24 * var(--k));
-  color: #454545;
+  color: var(--ink);
 }
 
 .mybread-sign-in .input-wrap {
@@ -225,15 +225,14 @@
   gap: calc(12 * var(--k));
   height: calc(60 * var(--k));
   padding: 0 calc(14 * var(--k)) 0 calc(18 * var(--k));
-  border: 1px solid #d4d4d4;
-  border-radius: calc(12 * var(--k));
-  background: #f7f8f2;
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.06);
+  border: 1px solid #cdd6ca;
+  border-radius: calc(10 * var(--k));
+  background: #fff;
 }
 
 .mybread-sign-in .input-wrap:focus-within {
   border-color: var(--mb-green);
-  box-shadow: 0 0 0 3px rgba(52, 89, 64, 0.2);
+  box-shadow: 0 0 0 3px rgba(30, 106, 85, 0.18);
 }
 
 .mybread-sign-in .input-wrap input {
@@ -250,7 +249,7 @@
   color: var(--mb-forest);
 }
 
-.mybread-sign-in .input-wrap input::placeholder { color: #767676; }
+.mybread-sign-in .input-wrap input::placeholder { color: var(--faint); }
 .mybread-sign-in .input-wrap input.dots::placeholder { letter-spacing: calc(2 * var(--k)); }
 
 .mybread-sign-in .pw-toggle {
@@ -263,13 +262,13 @@
   border: 0;
   border-radius: 8px;
   background: none;
-  color: #767676;
+  color: var(--muted);
   cursor: pointer;
 }
 
 .mybread-sign-in .pw-toggle:hover { color: var(--mb-forest); }
 
-/* "Must be at least 12 characters" — turns green once met */
+/* "Must be at least 12 characters" turns green once met */
 .mybread-sign-in .password-hint {
   display: flex;
   align-items: center;
@@ -286,8 +285,8 @@
   height: calc(18 * var(--k));
 }
 
-.mybread-sign-in .password-hint .hint-bg { fill: #d2d4d0; transition: fill 0.15s; }
-.mybread-sign-in .password-hint.met .hint-bg { fill: #3d6b4d; }
+.mybread-sign-in .password-hint .hint-bg { fill: #c5cfc2; transition: fill 0.15s; }
+.mybread-sign-in .password-hint.met .hint-bg { fill: var(--mallard); }
 
 .mybread-sign-in .form-options {
   display: flex;
@@ -303,7 +302,7 @@
   gap: calc(8 * var(--k));
   font-size: calc(14 * var(--k));
   line-height: calc(24 * var(--k));
-  color: #354d3f;
+  color: var(--ink);
   cursor: pointer;
 }
 
@@ -314,7 +313,7 @@
   width: calc(18 * var(--k));
   height: calc(18 * var(--k));
   margin: 0;
-  border: 1px solid #91a18d;
+  border: 1px solid #a9b6a5;
   border-radius: 4px;
   background: #fff;
   cursor: pointer;
@@ -344,7 +343,7 @@
 .mybread-sign-in .form-error {
   margin: 0 0 16px;
   font-size: 14px;
-  color: #b3261e;
+  color: var(--loss);
 }
 
 .mybread-sign-in .sign-in-button,
@@ -366,20 +365,20 @@
 .mybread-sign-in .sign-in-button {
   border: 0;
   color: #fff;
-  background: linear-gradient(90deg, #3d6b4d 0%, #2c523e 55%, #1c3d32 100%);
+  background: var(--mallard);
 }
 
-.mybread-sign-in .sign-in-button:hover:not(:disabled) { filter: brightness(1.12); }
+.mybread-sign-in .sign-in-button:hover:not(:disabled) { background: var(--mallard-deep); }
 .mybread-sign-in .sign-in-button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .mybread-sign-in .sign-in-with-google {
   margin-top: calc(16 * var(--k));
-  border: 1px solid #c9d1c5;
+  border: 1px solid var(--line);
   background: #fff;
   color: var(--mb-forest);
 }
 
-.mybread-sign-in .sign-in-with-google:hover { background: #f7f8f2; }
+.mybread-sign-in .sign-in-with-google:hover { background: var(--well); }
 
 .mybread-sign-in .sign-in-with-google svg {
   width: calc(20 * var(--k));
@@ -486,7 +485,7 @@
     top: calc(160 * var(--u));
     width: calc(270 * var(--u));
     height: calc(310 * var(--u));
-    color: #000;
+    color: var(--crust);
     overflow: visible;
   }
 
@@ -536,4 +535,4 @@
 .mybread-sign-in { max-width: 100%; overflow-x: hidden; }
 
 html:has(.mybread-sign-in), body:has(.mybread-sign-in),
-html:has(.login), body:has(.login) { background: #153d31; }
+html:has(.login), body:has(.login) { background: var(--page); }

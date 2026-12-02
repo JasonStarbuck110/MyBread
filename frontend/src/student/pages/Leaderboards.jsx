@@ -47,16 +47,16 @@ export default function Leaderboards({ user, token, classes = [] }) {
 	return (
 		<>
 			<header className="page-head">
-				<h1>Leaderboards</h1>
-				<p>Ranked by portfolio value within your class.</p>
+				<h1>Leaderboard</h1>
+				<p>Classmates ranked by total portfolio value, cash included.</p>
 			</header>
 			<section className="panel">
 				{classes.length === 0 ? (
-					<p className="muted">Join a class to see its leaderboard.</p>
+					<p className="empty">Join a class to see how your portfolio ranks against classmates.</p>
 				) : (
 					<>
 						{classes.length > 1 && (
-							<label>
+							<label className="board-select">
 								Class
 								<select
 									value={classId}
@@ -74,13 +74,13 @@ export default function Leaderboards({ user, token, classes = [] }) {
 							</label>
 						)}
 						{loading ? (
-							<p>Loading leaderboard...</p>
+							<p className="muted">Loading leaderboard…</p>
 						) : error ? (
-							<p role="alert">{error}</p>
+							<p role="alert" className="alert">{error}</p>
 						) : rows.length === 0 ? (
-							<p className="muted">No students are enrolled in this class yet.</p>
+							<p className="empty">No students are in this class yet.</p>
 						) : (
-							<table>
+							<table className="board">
 								<thead>
 									<tr>
 										<th>Rank</th>
@@ -94,12 +94,12 @@ export default function Leaderboards({ user, token, classes = [] }) {
 											key={row.id}
 											className={String(row.id) === currentStudentId ? 'you' : ''}
 										>
-											<td>{row.rank}</td>
+											<td><span className="board-rank">{row.rank}</span></td>
 											<td>
 												{row.name}
 												{String(row.id) === currentStudentId ? ' (you)' : ''}
 											</td>
-											<td>{currency.format(row.valueCents / 100)}</td>
+											<td className="num">{currency.format(row.valueCents / 100)}</td>
 										</tr>
 									))}
 								</tbody>

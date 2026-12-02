@@ -1,31 +1,39 @@
 import { useEffect, useState } from 'react'
-import LevelRing from '../components/LevelRing'
+import ToastMeter from '../components/ToastMeter'
 import { money } from '../data'
 import { getLevelInfo } from '../../shared/mockData'
 import { fetchDailyQuests } from '../questsApi'
+import { moduleMiniCount } from '../lessonModule/moduleProgress'
 import '../dashboard.css'
 
 function assignmentStatus(assignment) {
 	switch (assignment.completionStatus) {
 		case 'rewarded':
-			return 'Completed — reward claimed'
+			return { text: 'Done, reward claimed', tone: 'ok' }
 		case 'completed':
-			return 'Completed — reward pending'
+			return { text: 'Done, reward pending', tone: 'ok' }
 		case 'previously_completed':
-			return 'Completed before assignment — reward not eligible'
+			return { text: 'Done before it was assigned', tone: '' }
 		default:
-			return 'Assigned'
+			return { text: 'To do', tone: 'next' }
 	}
 }
 
 function questProgressLabel(quest) {
 	if (quest.id.startsWith('invest-')) {
-		return `${money(quest.progress / 100)} / ${money(quest.target / 100)} invested`
+		return `${money(quest.progress / 100)} of ${money(quest.target / 100)} invested`
 	}
 	if (quest.id.startsWith('lesson-')) {
-		return `${quest.progress} / ${quest.target} mini lessons`
+		return `${quest.progress} of ${quest.target} mini-lessons`
 	}
-	return `${quest.progress} / ${quest.target} quizzes`
+	return `${quest.progress} of ${quest.target} quizzes`
+}
+
+function dueLabel(date) {
+	if (!date) return 'No due date'
+	const parsed = new Date(`${String(date).slice(0, 10)}T12:00:00`)
+	if (Number.isNaN(parsed.getTime())) return 'No due date'
+	return `Due ${parsed.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
 }
 
 export default function Home({
@@ -34,6 +42,7 @@ export default function Home({
 	cash,
 	xp,
 	lessons,
+	miniProgress = {},
 	setPage,
 	onOpenLesson,
 	classes = [],
@@ -50,7 +59,10 @@ export default function Home({
 	const [dailyQuestLoading, setDailyQuestLoading] = useState(true)
 	const next = lessons.find(l => l.status === 'next')
 	const { level, xpCurrent, xpNext, isMaxLevel } = getLevelInfo(xp)
-	const classNames = classes.map(cls => cls.name).filter(Boolean).join(' and ')
+	const classNames = classes.map(cls => cls.name).filter(Boolean).join(', ')
+	const firstName = user.name?.trim().split(/\s+/)[0] || 'there'
+	const doneMinis = next ? moduleMiniCount(next, miniProgress) : 0
+	const openAssignments = assignments.filter(a => !['rewarded', 'completed', 'previously_completed'].includes(a.completionStatus))
 
 	useEffect(() => {
 		let cancelled = false
@@ -76,134 +88,156 @@ export default function Home({
 	return (
 		<div className="dash">
 			<header className="dash-header">
-				<div className="dash-header-text">
-					<h1 className="dash-greeting">Good to see you, {user.name?.trim().split(/\s+/)[0] || 'Student'}</h1>
-					{classNames && <p className="dash-classes">{classNames}</p>}
+				<div>
+					<h1 className="dash-greeting">Hi, {firstName}</h1>
+					<p className="dash-classes">
+						{classNames || 'You are not in a class yet. Join one with the code from your teacher.'}
+					</p>
 				</div>
-				<button type="button" className="dash-btn" onClick={onJoin}>
-					Join class
+				<button type="button" className="btn ghost" onClick={onJoin}>
+					Join a class
 				</button>
 			</header>
 
-			<section className="dash-hero" aria-label="Learning progress">
+			<section className="dash-hero" aria-labelledby="dash-next">
 				<div className="dash-hero-body">
-					<h2 className="dash-hero-title">
-						{isMaxLevel ? 'Maximum level reached' : `${xpNext - xp} XP to level ${level + 1}`}
-					</h2>
-					<p className="dash-hero-text">
-						Finish "{next?.title ?? 'All lessons complete'}" to earn {next?.xp ?? 0} XP and move closer.
-					</p>
-					<button
-						type="button"
-						className="dash-btn"
-						onClick={() => next && onOpenLesson(next.id)}
-						disabled={!next}
-					>
-						Continue lesson
-					</button>
+					{next ? (
+						<>
+							<p className="dash-hero-kicker">Module {next.id} of {lessons.length}</p>
+							<h2 className="dash-hero-title" id="dash-next">{next.title}</h2>
+							<div className="dash-hero-progress" aria-hidden="true">
+								{next.screens.map((_, i) => (
+									<span key={i} className={i < doneMinis ? 'on' : ''} />
+								))}
+							</div>
+							<p className="dash-hero-text">
+								{doneMinis === 0
+									? `${next.screens.length} short mini-lessons, then a 5-question quiz.`
+									: doneMinis < next.screens.length
+										? `${doneMinis} of ${next.screens.length} mini-lessons done.`
+										: 'All mini-lessons done. The quiz is next.'}
+								{next.xp ? ` Passing earns ${next.xp}\u00a0XP.` : ''}
+							</p>
+							<button type="button" className="btn dash-hero-btn" onClick={() => onOpenLesson(next.id)}>
+								{doneMinis === 0 ? 'Start lesson' : doneMinis < next.screens.length ? 'Continue lesson' : 'Take the quiz'}
+							</button>
+						</>
+					) : (
+						<>
+							<h2 className="dash-hero-title" id="dash-next">Every module is complete</h2>
+							<p className="dash-hero-text">Put what you learned to work with your simulated portfolio.</p>
+							<button type="button" className="btn dash-hero-btn" onClick={() => setPage('stocks')}>
+								Go to stocks
+							</button>
+						</>
+					)}
 				</div>
 				<div className="dash-hero-side">
-					<LevelRing
-						level={level}
-						xp={xp}
-						xpCurrent={xpCurrent}
-						xpNext={xpNext}
-						isMaxLevel={isMaxLevel}
-					/>
+					<ToastMeter level={level} xp={xp} xpCurrent={xpCurrent} xpNext={xpNext} isMaxLevel={isMaxLevel} />
+					<p className="dash-hero-xp">
+						{isMaxLevel ? `${xp} XP, top level` : <><strong>{xpNext - xp} XP</strong> to level {level + 1}</>}
+					</p>
 				</div>
 			</section>
 
 			<div className="dash-grid">
-				<section className="dash-card">
-					<h3 className="dash-card-title">Daily quests</h3>
-					{dailyQuestLoading && <p className="dash-muted">Loading today&apos;s quests…</p>}
-					{dailyQuestError && <p role="alert" className="dash-error">{dailyQuestError}</p>}
-					{questActivityError && <p role="alert" className="dash-error">{questActivityError}</p>}
+				<section className="dash-card" aria-labelledby="dash-quests">
+					<div className="dash-card-head">
+						<h3 className="dash-card-title" id="dash-quests">Daily quests</h3>
+						{dailyQuestData?.dayKey && <span className="muted">New quests every day (UTC)</span>}
+					</div>
+					{dailyQuestLoading && <p className="muted">Loading today&apos;s quests…</p>}
+					{dailyQuestError && <p role="alert" className="alert">{dailyQuestError}</p>}
+					{questActivityError && <p role="alert" className="alert">{questActivityError}</p>}
 					{dailyQuestData?.newlyAwardedExp > 0 && (
 						<p className="dash-quest-reward" role="status">
-							You earned {dailyQuestData.newlyAwardedExp} XP from daily quests!
+							You earned {dailyQuestData.newlyAwardedExp} XP from daily quests.
 						</p>
 					)}
 					{!dailyQuestLoading && !dailyQuestError && dailyQuestData?.quests?.length > 0 && (
-						<>
-							<p className="dash-muted">Resets daily · {dailyQuestData.dayKey} (UTC)</p>
-							<ul className="dash-quest-list">
-								{dailyQuestData.quests.map(quest => (
-									<li key={quest.id} className="dash-quest-item">
+						<ul className="dash-quest-list">
+							{dailyQuestData.quests.map(quest => {
+								const pct = Math.min(100, Math.round((quest.progress / Math.max(quest.target, 1)) * 100))
+								return (
+									<li key={quest.id} className={quest.rewarded ? 'dash-quest-item is-done' : 'dash-quest-item'}>
 										<div className="dash-quest-heading">
 											<strong>{quest.title}</strong>
-											<span className={`dash-quest-difficulty ${quest.difficulty}`}>
-												{quest.difficulty}
+											<span className={quest.rewarded ? 'chip ok' : 'reward'}>
+												{quest.rewarded ? 'Claimed' : `+${quest.rewardXp} XP`}
 											</span>
 										</div>
 										<p>{quest.description}</p>
-										<progress
-											value={quest.progress}
-											max={quest.target}
+										<div
+											className="dash-quest-bar"
+											role="progressbar"
+											aria-valuenow={quest.progress}
+											aria-valuemin={0}
+											aria-valuemax={quest.target}
 											aria-label={`${quest.title}: ${questProgressLabel(quest)}`}
-										/>
+										>
+											<span style={{ width: `${pct}%` }} />
+										</div>
 										<div className="dash-quest-meta">
 											<span>{questProgressLabel(quest)}</span>
-											<strong>
-												{quest.rewarded ? 'Reward claimed' : `+${quest.rewardXp} XP`}
-											</strong>
+											<span className={`dash-quest-difficulty ${quest.difficulty}`}>{quest.difficulty}</span>
 										</div>
 									</li>
-								))}
-							</ul>
-						</>
+								)
+							})}
+						</ul>
 					)}
 				</section>
 
-				<section className="dash-card">
-					<h3 className="dash-card-title">Your portfolio</h3>
-					<p className="dash-portfolio-value">{money(total)}</p>
-					<p className="dash-portfolio-cash">{money(cash)} available to invest</p>
-					<button
-						type="button"
-						className="dash-btn dash-btn-outline"
-						onClick={() => setPage('stocks')}
-					>
+				<section className="dash-card dash-money" aria-labelledby="dash-portfolio">
+					<h3 className="dash-card-title" id="dash-portfolio">Your portfolio</h3>
+					<p className="dash-portfolio-value num">{money(total)}</p>
+					<p className="dash-portfolio-cash">
+						<strong className="num">{money(cash)}</strong> cash ready to invest
+					</p>
+					<p className="muted">Simulated money. Earn more by finishing lessons and assignments.</p>
+					<button type="button" className="btn ghost dash-money-btn" onClick={() => setPage('stocks')}>
 						Open stocks
 					</button>
 				</section>
 			</div>
 
-			<section className="dash-card dash-assigned">
-				<h3 className="dash-card-title">Assigned</h3>
-				{assignmentsError && (
-					<p role="alert" className="dash-error">{assignmentsError}</p>
-				)}
+			<section className="dash-card" aria-labelledby="dash-assigned">
+				<div className="dash-card-head">
+					<h3 className="dash-card-title" id="dash-assigned">Assigned by your teacher</h3>
+					{assignments.length > 0 && <span className="muted">{openAssignments.length} to do</span>}
+				</div>
+				{assignmentsError && <p role="alert" className="alert">{assignmentsError}</p>}
 				{!assignmentsError && assignments.length === 0 && (
-					<div className="dash-empty">
-						<p>You have no assigned lessons yet.</p>
-					</div>
+					<p className="empty">Nothing assigned right now. Work your way through Lessons in the meantime.</p>
 				)}
 				{assignments.length > 0 && (
 					<ul className="dash-assign-list">
-						{assignments.map(assignment => (
-							<li key={assignment._id} className="dash-assign-item">
-								<div className="dash-assign-info">
-									<strong>{assignment.title}</strong>
-									<span className="dash-assign-status">{assignmentStatus(assignment)}</span>
-									<span>{assignment.instructions}</span>
-									<span>
-										Due {assignment.dueDate ? String(assignment.dueDate).slice(0, 10) : 'Not specified'}
-										{' · '}
-										{assignment.rewardXp || 0} XP
-										{' + $'}
-										{((assignment.rewardCashCents || 0) / 100).toFixed(2)}
-									</span>
-								</div>
-								<button
-									type="button"
-									className="dash-btn dash-btn-outline dash-btn-small"
-									onClick={() => onOpenAssignment(assignment)}
-								>
-									Open
-								</button>
-							</li>
-						))}
+						{assignments.map(assignment => {
+							const status = assignmentStatus(assignment)
+							return (
+								<li key={assignment._id} className="dash-assign-item">
+									<div className="dash-assign-info">
+										<div className="dash-assign-top">
+											<strong>{assignment.title}</strong>
+											<span className={`chip ${status.tone}`}>{status.text}</span>
+										</div>
+										{assignment.instructions && <p>{assignment.instructions}</p>}
+										<div className="dash-assign-meta">
+											<span>{dueLabel(assignment.dueDate)}</span>
+											<span className="reward">+{assignment.rewardXp || 0} XP</span>
+											<span className="reward">+${((assignment.rewardCashCents || 0) / 100).toFixed(2)}</span>
+										</div>
+									</div>
+									<button
+										type="button"
+										className={status.tone === 'next' ? 'btn small' : 'btn ghost small'}
+										onClick={() => onOpenAssignment(assignment)}
+									>
+										{status.tone === 'next' ? 'Start' : 'Open'}
+									</button>
+								</li>
+							)
+						})}
 					</ul>
 				)}
 			</section>

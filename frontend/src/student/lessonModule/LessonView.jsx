@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import '../lessons.css'
+import Icon from '../../shared/icons'
 import '../lessonView.css'
 
 export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, walletStatus, onRetryWallet, onResult, onMiniComplete, onBack, onRetry}) {
@@ -16,8 +16,7 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, wa
   const questions = lesson.questions || []
   const pass = lesson.passingCorrect || Math.ceil(questions.length * 0.8)
   const goTop = () => window.scrollTo(0, 0)
-  const moduleLabel = `Module ${String(lesson.id).padStart(2, '0')}`
-  const cleanTitle = title => String(title || '').replace(/^\s*\d+\.\d+\s*[—–-]\s*/, '')
+  const cleanTitle = title => String(title || '').replace(/^\s*\d+\.\d+\s*[:—–-]\s*/, '')
   const isTakeaway = text => /^key takeaway:/i.test(text)
   const finish = async () => {
     const selected = questions.map((_, i) => answers[i])
@@ -55,97 +54,96 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, wa
     }
   }
 
+  const answeredCount = questions.filter((_, i) => answers[i] !== undefined).length
+  const crumb = mode === 'quiz'
+    ? `Module ${lesson.id} quiz`
+    : `Mini-lesson ${lesson.id}.${sectionIndex + 1} of ${lesson.screens?.length ?? 0}`
   const pageTitle = mode === 'quiz'
-    ? (result ? (result.passed ? 'Module passed' : 'Try again') : 'Module quiz')
+    ? (result ? (result.passed ? 'You passed' : 'Not quite yet') : lesson.title)
     : cleanTitle(screen?.title) || 'Mini-lesson'
-  const pageHelper = mode === 'quiz'
-    ? (result ? '' : `Pass with ${pass} out of ${questions.length} correct.`)
-    : phase === 'reading'
-      ? 'Read this mini-lesson, then answer its knowledge check.'
-      : 'Answer correctly to complete this mini-lesson.'
 
-  return <div className="lessons-page lv">
-    <header className="page-head">
-      <div className="learning-path-label">
-        {mode === 'quiz' ? `${moduleLabel.toUpperCase()} QUIZ` : `MINI-LESSON ${lesson.id}.${sectionIndex + 1}`}
-      </div>
+  return <div className="lv">
+    <div className="lv-top">
+      <button type="button" className="lv-back" onClick={onBack}>
+        <Icon name="chevron" size={18} className="lv-back-icon" />
+        Lessons
+      </button>
+      <span className="lv-crumb">{lesson.title}</span>
+    </div>
+
+    <header className="lv-head">
+      <p className="lv-kicker">{crumb}</p>
       <h1>{pageTitle}</h1>
-      {pageHelper && <p>{pageHelper}</p>}
+      {mode === 'quiz' && !result && <p className="lv-sub">{questions.length} questions. Get {pass} right to pass.</p>}
+      {mode === 'quiz' && result && <p className="lv-sub">
+        <strong className="num">{result.correct} of {result.total}</strong> correct ({result.percent}%). You need {pass} to pass.
+      </p>}
+      {mode === 'mini' && screen && <ol className="lv-steps" aria-label="Mini-lesson steps">
+        <li className={phase === 'reading' ? 'on' : 'done'} aria-current={phase === 'reading' ? 'step' : undefined}>Read</li>
+        <li className={phase === 'check' ? 'on' : ''} aria-current={phase === 'check' ? 'step' : undefined}>Check your understanding</li>
+      </ol>}
     </header>
 
-    {mode === 'mini' ? !screen ? <section className="module-card"><div className="lv-card-body">Mini-lesson not found.</div></section> : phase === 'reading' ? <section className="module-card">
-      <div className="lv-card-head">
-        <span className="module-eyebrow">{moduleLabel.toUpperCase()}</span>
-        <strong className="module-title">{lesson.title}</strong>
-      </div>
-      <article className="lv-card-body lv-reading">
+    {mode === 'mini' ? !screen ? <section className="lv-card"><p>This mini-lesson could not be found.</p></section> : phase === 'reading' ? <section className="lv-card">
+      <article className="lv-reading">
         {(screen.sections || []).map((section, index) => <section key={index}>
           {section.title && section.title !== screen.title && <h2>{cleanTitle(section.title)}</h2>}
           {(section.reading || []).map((paragraph, i) => isTakeaway(paragraph)
-            ? <div key={i} className="lv-takeaway"><p><strong>Key takeaway:</strong>{paragraph.replace(/^key takeaway:/i, '')}</p></div>
+            ? <aside key={i} className="lv-takeaway"><strong>Key takeaway</strong><p>{paragraph.replace(/^key takeaway:\s*/i, '')}</p></aside>
             : <p key={i}>{paragraph}</p>)}
           {!!section.sources?.length && <div className="lv-sources"><strong>Sources</strong><ul>{section.sources.map((source, i) => <li key={i}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul></div>}
         </section>)}
       </article>
       <div className="lv-actions">
-        <button type="button" className="lesson-btn" onClick={onBack}>Back to modules</button>
-        <button type="button" className="lesson-btn" onClick={() => { setPhase('check'); goTop() }}>{check ? 'Knowledge check' : 'Complete'}</button>
+        <button type="button" className="btn ghost" onClick={onBack}>Back to lessons</button>
+        <button type="button" className="btn" onClick={() => { setPhase('check'); goTop() }}>{check ? 'Check your understanding' : 'Mark complete'}</button>
       </div>
-    </section> : <section className="module-card">
-      <div className="lv-card-head">
-        <span className="module-eyebrow">{moduleLabel.toUpperCase()}</span>
-        <strong className="module-title">{lesson.title}</strong>
-      </div>
-      <div className="lv-card-body">
-        {check ? <fieldset className="lv-question">
-          <legend>{check.question}</legend>
-          {check.answers.map((answer, i) => <label key={i} className={'lv-answer' + (choice === i ? ' lv-selected' : '')}>
-            <input type="radio" name={`check-${lesson.id}-${sectionIndex}`} checked={choice === i} onChange={() => setChoice(i)} />
-            <span>{answer}</span>
-          </label>)}
-        </fieldset> : <p>No check question was provided for this mini-lesson.</p>}
-        {choice !== null && <p role="status" className={'lv-feedback' + (correct ? '' : ' lv-retry')}>{correct ? check.explanation : 'Not quite. Review the reading and try another answer.'}</p>}
-        {error && <p role="alert" className="lv-error">{error}</p>}
-      </div>
+    </section> : <section className="lv-card">
+      {check ? <fieldset className="lv-question">
+        <legend>{check.question}</legend>
+        {check.answers.map((answer, i) => <label key={i} className={'lv-answer' + (choice === i ? (correct ? ' lv-correct' : ' lv-wrong') : '')}>
+          <input type="radio" name={`check-${lesson.id}-${sectionIndex}`} checked={choice === i} onChange={() => setChoice(i)} />
+          <span>{answer}</span>
+        </label>)}
+      </fieldset> : <p>This mini-lesson has no check question.</p>}
+      {choice !== null && <p role="status" className={'lv-feedback' + (correct ? '' : ' lv-retry')}>
+        <strong>{correct ? 'Correct.' : 'Not quite.'}</strong> {correct ? check.explanation : 'Look back at the reading and try another answer.'}
+      </p>}
+      {error && <p role="alert" className="alert lv-gap">{error}</p>}
       <div className="lv-actions">
-        <button type="button" className="lesson-btn" onClick={() => { setPhase('reading'); goTop() }}>Back to reading</button>
-        <button type="button" className="lesson-btn" disabled={submitting || (Boolean(check) && !correct)} onClick={finishMini}>
-          {submitting ? 'Saving...' : 'Complete'}
+        <button type="button" className="btn ghost" onClick={() => { setPhase('reading'); goTop() }}>Back to reading</button>
+        <button type="button" className="btn" disabled={submitting || (Boolean(check) && !correct)} onClick={finishMini}>
+          {submitting ? 'Saving…' : 'Complete mini-lesson'}
         </button>
       </div>
-    </section> : result ? <section className="module-card">
-      <div className="lv-card-head">
-        <span className="module-eyebrow">{moduleLabel.toUpperCase()}</span>
-        <strong className="module-title">{lesson.title}</strong>
-        <small>{result.correct}/{result.total} correct ({result.percent}%) · Passing score {pass}/{questions.length}</small>
-      </div>
-      <div className="lv-card-body">
-        {result.passed && <>
-          <p className="lv-result-note">
-            {result.xpAwarded > 0
-              ? `Earned ${result.xpAwarded} EXP.`
-              : 'EXP for this module has already been earned.'}
-          </p>
-          <p className="lv-feedback" role="status" aria-live="polite">
-            <strong>Investing wallet: </strong>
-            {walletStatus?.message || 'Checking module reward…'}
-          </p>
-          {walletStatus?.state === 'error' && submittedAnswers && <div style={{ marginTop: 12 }}>
-            <button type="button" className="lesson-btn" onClick={() => onRetryWallet(lesson.id, submittedAnswers)}>Retry wallet credit</button>
-          </div>}
-        </>}
-        {error && <p role="alert" className="lv-error">{error}</p>}
-        <ol className="lv-review">{questions.map((q, i) =>
-          <li key={q.id || i}>
-            <strong>{i + 1}. {answers[i] === q.correct ? 'Correct' : 'Incorrect'}</strong>
-            {q.explanation || `Correct answer: ${q.answers[q.correct]}`}
-          </li>)}
-        </ol>
-      </div>
+    </section> : result ? <section className="lv-card">
+      {result.passed && <div className="lv-rewards">
+        <p className="lv-reward-line">
+          {result.xpAwarded > 0 ? <><strong>+{result.xpAwarded} XP</strong> added to your level.</> : 'You already earned the XP for this module.'}
+        </p>
+        <p className="lv-reward-line" role="status" aria-live="polite">
+          {walletStatus?.message || 'Checking your cash reward…'}
+        </p>
+        {walletStatus?.state === 'error' && submittedAnswers && <button type="button" className="btn small" onClick={() => onRetryWallet(lesson.id, submittedAnswers)}>Try the cash reward again</button>}
+      </div>}
+      {error && <p role="alert" className="alert lv-gap">{error}</p>}
+      <h2 className="lv-review-title">Your answers</h2>
+      <ol className="lv-review">{questions.map((q, i) => {
+        const right = answers[i] === q.correct
+        return <li key={q.id || i} className={right ? 'is-right' : 'is-wrong'}>
+          <span className="lv-review-mark" aria-hidden="true"><Icon name={right ? 'check' : 'close'} size={14} /></span>
+          <div>
+            <strong>{q.question}</strong>
+            <span className="visually-hidden">{right ? 'Correct.' : 'Incorrect.'}</span>
+            <p>{q.explanation || `Correct answer: ${q.answers[q.correct]}`}</p>
+          </div>
+        </li>
+      })}</ol>
       <div className="lv-actions">
+        {!result.passed && <button type="button" className="btn ghost" onClick={onBack}>Back to lessons</button>}
         <button
           type="button"
-          className="lesson-btn"
+          className="btn"
           onClick={
             result.passed ? onBack : () => {
               onRetry?.()
@@ -157,28 +155,21 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, wa
             }
           }
         >
-          {result.passed ? 'Back to modules' : 'Retry quiz'}
+          {result.passed ? 'Back to lessons' : 'Retake quiz'}
         </button>
       </div>
-    </section> : <section className="module-card">
-      <div className="lv-card-head">
-        <span className="module-eyebrow">{moduleLabel.toUpperCase()}</span>
-        <strong className="module-title">{lesson.title}</strong>
-        <small>{questions.length} questions · {pass} correct to pass</small>
-      </div>
-      <div className="lv-card-body">
-        {questions.map((q, i) => <fieldset key={q.id || i} className="lv-question">
-          <legend>{i + 1}. {q.question}</legend>
-          {q.answers.map((answer, j) => <label key={j} className={'lv-answer' + (answers[i] === j ? ' lv-selected' : '')}>
-            <input type="radio" name={`quiz-${lesson.id}-${i}`} checked={answers[i] === j} onChange={() => setAnswers(old => ({ ...old, [i]: j }))} />
-            <span>{answer}</span>
-          </label>)}
-        </fieldset>)}
-        {error && <p role="alert" className="lv-error">{error}</p>}
-      </div>
-      <div className="lv-actions">
-        <button type="button" className="lesson-btn" onClick={onBack}>Back to modules</button>
-        <button type="button" className="lesson-btn" disabled={submitting || questions.some((_, i) => answers[i] === undefined)} onClick={finish}>{submitting ? 'Submitting…' : 'Submit quiz'}</button>
+    </section> : <section className="lv-card">
+      {questions.map((q, i) => <fieldset key={q.id || i} className="lv-question">
+        <legend><span className="lv-qnum">Question {i + 1} of {questions.length}</span>{q.question}</legend>
+        {q.answers.map((answer, j) => <label key={j} className={'lv-answer' + (answers[i] === j ? ' lv-selected' : '')}>
+          <input type="radio" name={`quiz-${lesson.id}-${i}`} checked={answers[i] === j} onChange={() => setAnswers(old => ({ ...old, [i]: j }))} />
+          <span>{answer}</span>
+        </label>)}
+      </fieldset>)}
+      {error && <p role="alert" className="alert lv-gap">{error}</p>}
+      <div className="lv-actions lv-actions-sticky">
+        <span className="lv-answered num">{answeredCount} of {questions.length} answered</span>
+        <button type="button" className="btn" disabled={submitting || questions.some((_, i) => answers[i] === undefined)} onClick={finish}>{submitting ? 'Submitting…' : 'Submit quiz'}</button>
       </div>
     </section>}
   </div>
