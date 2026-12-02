@@ -67,7 +67,7 @@ const finish = async () => {
         </article>
         <div style={{ padding: '12px 24px 32px', display: 'flex', gap: 12 }}>
           <button className="q-primary-button" onClick={onBack}>← Modules</button>
-          <button className="q-primary-button" onClick={() => { setPhase('check'); goTop() }}>{check ? 'Knowledge check →' : 'Complete mini-lesson →'}</button>
+          <button className="q-primary-button" onClick={() => { setPhase('check'); goTop() }}>{check ? 'Knowledge check →' : 'Complete'}</button>
         </div>
       </section> : <section className="q-question-card">
         <div className="q-question-heading">
@@ -81,7 +81,7 @@ const finish = async () => {
         </div>
         <div style={{ padding: '0 24px 32px', display: 'flex', gap: 12 }}>
           <button className="q-primary-button" onClick={() => { setPhase('reading'); goTop() }}>← Reading</button>
-          <button className="q-primary-button" disabled={Boolean(check) && !correct} onClick={finishMini}>Complete mini-lesson →</button>
+          <button className="q-primary-button" disabled={Boolean(check) && !correct} onClick={finishMini}>Complete</button>
         </div>
       </section> : result ? 
       <section className="q-completion-card" style={{ padding: 32 }}>

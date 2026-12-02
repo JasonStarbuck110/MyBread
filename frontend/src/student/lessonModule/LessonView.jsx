@@ -89,7 +89,7 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, wa
       </article>
       <div className="lv-actions">
         <button type="button" className="lesson-btn" onClick={onBack}>Back to modules</button>
-        <button type="button" className="lesson-btn" onClick={() => { setPhase('check'); goTop() }}>{check ? 'Knowledge check' : 'Complete mini-lesson'}</button>
+        <button type="button" className="lesson-btn" onClick={() => { setPhase('check'); goTop() }}>{check ? 'Knowledge check' : 'Complete'}</button>
       </div>
     </section> : <section className="module-card">
       <div className="lv-card-head">
@@ -110,7 +110,7 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, wa
       <div className="lv-actions">
         <button type="button" className="lesson-btn" onClick={() => { setPhase('reading'); goTop() }}>Back to reading</button>
         <button type="button" className="lesson-btn" disabled={submitting || (Boolean(check) && !correct)} onClick={finishMini}>
-          {submitting ? 'Saving...' : 'Complete mini-lesson'}
+          {submitting ? 'Saving...' : 'Complete'}
         </button>
       </div>
     </section> : result ? <section className="module-card">
