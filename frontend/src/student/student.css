@@ -358,8 +358,8 @@ tr.you td {
 }
 
 .stocks-layout .stocks-side-card .tabs,
-.stocks-layout .stocks-discover-section .picks li,
-.stocks-layout .stocks-watchlist-card .picks li {
+.stocks-layout .stocks-discover-card .picks li,
+.stocks-layout .stocks-market-card .picks li {
   flex-wrap: wrap;
   gap: 0.65rem;
 }
@@ -408,15 +408,15 @@ tr.you td {
   white-space: nowrap;
 }
 
-.stocks-layout .stocks-discover-section .picks li {
+.stocks-layout .stocks-discover-card .picks li {
   flex-wrap: wrap;
 }
 
-.stocks-layout .stocks-discover-section .picks li > div {
+.stocks-layout .stocks-discover-card .picks li > div {
   flex: 1 1 100px;
   overflow-wrap: normal;
 }
 
-.stocks-layout .stocks-discover-section .picks li > span {
+.stocks-layout .stocks-discover-card .picks li > span {
   white-space: nowrap;
 }
