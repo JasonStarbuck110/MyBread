@@ -1,0 +1,427 @@
+/* Student Stocks page. Builds on the shared green tokens in shared/shared.css. */
+
+.num,
+.loaf-facts dd,
+.ticket-stock span,
+.holdings .num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Portfolio hero: total, three facts, and the allocation strip */
+.loaf {
+  padding: 28px 32px 24px;
+}
+
+.loaf-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 40px;
+  margin-bottom: 24px;
+}
+
+.loaf-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.loaf-total {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(3rem, 7vw, 5.25rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.loaf-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 36px;
+  margin: 0 0 6px;
+}
+
+.loaf-facts dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.loaf-facts dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.loaf-strip {
+  display: flex;
+  gap: 3px;
+  height: 44px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.loaf-strip .slice {
+  flex-basis: 0;
+  min-width: 6px;
+  transform-origin: left center;
+  animation: slice-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.slice.is-cash,
+.swatch.is-cash {
+  background-color: var(--module);
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(36, 70, 55, 0.09) 6px 8px);
+}
+
+@keyframes slice-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.loaf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 14px 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.loaf-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.loaf-legend .stock-symbol-button {
+  font-weight: 600;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: none;
+}
+
+/* Two-column rows */
+.stocks-layout {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.stocks-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.stocks-row > .panel {
+  min-width: 0;
+  margin: 0;
+}
+
+@container (min-width: 900px) {
+  .stocks-row {
+    grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr);
+  }
+}
+
+.stocks-chart-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.stocks-empty-chart {
+  display: grid;
+  flex: 1;
+  min-height: 200px;
+  place-items: center;
+  padding: 16px;
+  border-radius: 6px;
+  background: var(--well);
+  text-align: center;
+}
+
+.stocks-side-card {
+  overflow-wrap: anywhere;
+}
+
+/* Trade ticket */
+.ticket {
+  display: flex;
+  flex-direction: column;
+}
+
+.ticket-empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 160px;
+  padding: 16px;
+  border: 1px dashed var(--mint);
+  border-radius: 6px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.ticket-stock {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.ticket-stock strong {
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.ticket-stock span {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.ticket-name {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ticket-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--well);
+  border: 1px solid var(--line);
+}
+
+.ticket-mode button {
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ticket-mode button.on {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(21, 61, 49, 0.12), 0 0 0 1px var(--line);
+}
+
+.ticket-field {
+  display: block;
+  margin: 18px 0 0;
+}
+
+.ticket-field span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.main .ticket-field input {
+  height: 52px;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-hint {
+  min-height: 1.5em;
+  margin: 8px 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ticket-submit {
+  width: 100%;
+  height: 50px;
+  margin-top: auto;
+  border: 0;
+  border-radius: 999px;
+  background: var(--button);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ticket-submit:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.ticket-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ticket-msg {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.ticket-msg.is-ok {
+  background: var(--module);
+  color: var(--ink);
+}
+
+.ticket-msg.is-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* Holdings */
+.holdings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.holdings li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.holdings li:last-child {
+  border-bottom: 0;
+}
+
+.holdings .stock-symbol-button {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.holdings .num {
+  font-weight: 600;
+}
+
+/* Selected stock */
+.stock-detail-head,
+.stock-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.stock-detail-head h3 {
+  margin-bottom: 2px;
+}
+
+.stock-detail-actions {
+  margin-top: 16px;
+}
+
+.stock-detail-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stock-symbol-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stock-symbol-button:hover strong,
+.stock-symbol-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Discover list */
+.stocks-discover-card .picks li {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.stocks-discover-card .picks li > div {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.stocks-discover-card .picks li > .num {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Watchlist chips */
+.watch-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watch-chips li {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--well);
+  overflow: hidden;
+}
+
+.watch-chips button {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.chip-open {
+  padding: 7px 4px 7px 14px;
+  font-weight: 600;
+}
+
+.chip-remove {
+  width: 32px;
+  color: var(--muted) !important;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.watch-chips button:hover {
+  background: var(--module);
+}
+
+.watch-chips button:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (max-width: 600px) {
+  .loaf { padding: 22px 20px 18px; }
+  .loaf-facts { gap: 8px 24px; }
+  .loaf-strip { height: 36px; }
+  .stock-detail-actions { flex-direction: column; align-items: flex-start; }
+}
