@@ -359,7 +359,7 @@ tr.you td {
 
 .stocks-layout .stocks-side-card .tabs,
 .stocks-layout .stocks-discover-card .picks li,
-.stocks-layout .stocks-market-card .picks li {
+.stocks-layout .stocks-watchlist-card .picks li {
   flex-wrap: wrap;
   gap: 0.65rem;
 }

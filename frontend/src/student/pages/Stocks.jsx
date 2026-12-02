@@ -22,9 +22,6 @@ export default function Stocks({ cash, holdings, total, stockValue, gain, backen
       return Array.isArray(stored) ? stored.filter(t => typeof t === 'string' && /^[A-Z][A-Z0-9.-]{0,14}$/.test(t)).slice(0, 50) : []
     } catch { return [] }
   })
-  const [selectedMarketView, setSelectedMarketView] = useState('featured')
-  const [marketQuotes, setMarketQuotes] = useState({})
-  const [marketBusy, setMarketBusy] = useState(false)
   const toggleWatch = symbol => setWatchlist(old => old.includes(symbol) ? old.filter(t => t !== symbol) : [...old, symbol].slice(0, 50))
   useEffect(() => { try { localStorage.setItem('mybread:watchlist:v1', JSON.stringify(watchlist)) } catch { /* blocked storage */ } }, [watchlist])
   useEffect(() => {
@@ -40,20 +37,6 @@ export default function Stocks({ cash, holdings, total, stockValue, gain, backen
     }, 650)
     return () => { clearTimeout(timeout); controller.abort() }
   }, [query])
-  const featured = Object.keys(STOCKS).slice(0, 8)
-  const loadMarketSnapshot = async () => {
-    if (marketBusy) return
-    setMarketBusy(true)
-    try {
-      const updated = { ...marketQuotes }
-      for (const symbol of featured) {
-        if (updated[symbol]) continue
-        try { updated[symbol] = await fetchQuote(symbol) }
-        catch (error) { setSearchError(error.message); break }
-      }
-      setMarketQuotes(updated)
-    } finally { setMarketBusy(false) }
-  }
 const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || symbol, price: backendPrices?.[symbol] || 0 }
   useEffect(() => {
     if (!detailSymbol || quotes[detailSymbol]) return
@@ -238,24 +221,11 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
             <p className="note">Search uses Twelve Data. Prices load on selection to save API credits. Educational use only.</p>
           </section>
         </div>
-        <section className="panel stocks-market-card" aria-label="Market snapshot and watchlist">
-          <div>
-            <h3>Market snapshot</h3>
-            <p className="muted">Curated example stocks; not a live ranking of market movers.</p>
-            <div className="tabs history-ranges"><button type="button" className={selectedMarketView === 'featured' ? 'tab on' : 'tab'} onClick={() => setSelectedMarketView('featured')}>Featured</button>
-            <button type="button" className={selectedMarketView === 'changes' ? 'tab on' : 'tab'} onClick={() => setSelectedMarketView('changes')}>Price changes</button></div>
-            <button className="btn ghost small" type="button" onClick={loadMarketSnapshot} disabled={marketBusy}>{marketBusy ? 'Loading…' : 'Load market snapshot'}</button>
-            <ul className="list picks">{(selectedMarketView === 'changes' ? featured.filter(t => Number.isFinite(marketQuotes[t]?.percentChange)).sort((a,b) => Math.abs(marketQuotes[b].percentChange) - Math.abs(marketQuotes[a].percentChange)) : featured).map(t => <li key={t}>
-              <button className="stock-symbol-button" onClick={() => pickStock(t)}><strong>{t}</strong> <span className="muted">{STOCKS[t].name}</span></button>
-              <span>{marketQuotes[t] ? `${money(marketQuotes[t].price)}${Number.isFinite(marketQuotes[t].percentChange) ? ` (${marketQuotes[t].percentChange > 0 ? '+' : ''}${marketQuotes[t].percentChange.toFixed(2)}%)` : ''}` : '—'}</span>
-            </li>)}</ul>
-          </div>
-          <div className="stocks-card-divider" />
+        <section className="panel stocks-watchlist-card" aria-label="My watchlist">
           <div>
             <h3>My watchlist</h3>
-            <p className="muted">Saved on this browser for now, without account integration.</p>
-            {watchlist.length === 0 ? <p className="muted">Choose + Watch beside any stock to add it here.</p> :
-              <ul className="list picks">{watchlist.map(t => <li key={t}>
+            {watchlist.length === 0 && <p className="muted">Choose + Watch beside any stock to add it here.</p>}
+            {watchlist.length > 0 && <ul className="list picks">{watchlist.map(t => <li key={t}>
                 <button className="stock-symbol-button" onClick={() => pickStock(t)}><strong>{t}</strong> <span className="muted">{stockInfo(t).name}</span></button>
                 <button className="btn ghost small" onClick={() => toggleWatch(t)}>Remove</button>
               </li>)}</ul>}
