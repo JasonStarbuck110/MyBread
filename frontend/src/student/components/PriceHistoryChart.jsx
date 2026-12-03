@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { fetchHistory } from '../tradingApi'
 import { money } from '../data'
+import { chartTouchRef } from './chartTouch'
 
 const RANGES = ['1D', '1W', '1M', '3M', '1Y', 'ALL']
 const dateLabel = (value, range) => new Intl.DateTimeFormat(undefined,
@@ -82,7 +83,7 @@ export default function PriceHistoryChart({ symbol, total, refreshKey }) {
     {!loading && error && <p className="loss" role="alert">Historical prices unavailable: {error}</p>}
     {!loading && !error && !showChart && <p className="muted">Not enough historical data for this range yet.</p>}
     {!loading && !error && showChart && <div className="history-graph">
-      <svg viewBox="0 0 720 250" className="chart" role="img"
+      <svg ref={chartTouchRef} viewBox="0 0 720 250" className="chart" role="img"
         aria-label={`${symbol || 'Portfolio'} price history for ${range}. Starts at ${money(first.value)}, ends at ${money(last.value)}.`}
         onPointerDown={startInspect} onPointerMove={inspect}
         onPointerUp={endInspect} onPointerCancel={() => setSelected(null)} onPointerLeave={() => setSelected(null)}>

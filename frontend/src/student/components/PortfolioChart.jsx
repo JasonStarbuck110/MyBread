@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { fetchHistory } from '../tradingApi'
 import { money } from '../data'
+import { chartTouchRef } from './chartTouch'
 import './portfolioChart.css'
 
 const RANGES = ['1D', '1W', '1M', '3M', '1Y', 'ALL']
@@ -143,7 +144,7 @@ export default function PortfolioChart({ total }) {
       {!loading && !error && hasHistory && (
         <div className="portfolio-overview-plot">
           <svg
-
+            ref={chartTouchRef}
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             role="img"
             aria-label={`${range} portfolio ${view === 'value' ? 'account value' : 'investment gain'} history. Starting value ${money(first.value)}, latest value ${money(last.value)}.`}
