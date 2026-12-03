@@ -205,6 +205,9 @@ button.person:hover { background: rgba(255, 255, 255, 0.08); }
 .tab { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: var(--t-sm); font-weight: 600; cursor: pointer; }
 .tab:hover { color: var(--ink); }
 .tab.on { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+/* Chart range picker: one even row that never wraps into an oval */
+.tabs.history-ranges { display: flex; flex-wrap: nowrap; width: 100%; max-width: 420px; }
+.history-ranges .tab { flex: 1 1 0; min-width: 0; padding: 0 4px; }
 
 /* Forms */
 .field { display: block; margin: 12px 0; }
@@ -250,18 +253,19 @@ td { font-variant-numeric: tabular-nums; }
 .toast.is-error .icon { color: #fff; }
 @keyframes toast-in { from { transform: translateY(8px); opacity: 0; } }
 
-/* Mobile: sidebar becomes a top bar with a scrolling tab row */
-@media (max-width: 860px) {
+/* Mobile: sidebar becomes a top bar with a scrolling tab row.
+   Phones turned sideways are wide but short, so they get the top bar too. */
+@media (max-width: 860px), (max-height: 500px) and (orientation: landscape) {
   .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .side {
     position: sticky; top: 0; z-index: 30; height: auto;
     flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px;
-    padding: 10px 12px 0;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
     overflow: visible;
   }
   .brand { flex: 1 0 100%; justify-content: center; min-height: 40px; margin: 0; font-size: var(--t-md); }
   .brand img { width: 30px; height: 30px; }
-  .side-person { position: absolute; top: 10px; right: 12px; margin: 0; padding: 0; border: 0; flex-direction: row; }
+  .side-person { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); margin: 0; padding: 0; border: 0; flex-direction: row; }
   .person-text, .person-go { display: none; }
   .person, button.person:hover, .person.on { padding: 0; border-radius: 50%; background: none; }
   .person.on .person-avatar { box-shadow: 0 0 0 2px var(--side), 0 0 0 4px #dcecab; }
@@ -277,6 +281,20 @@ td { font-variant-numeric: tabular-nums; }
   .main { padding: 24px 16px 48px; }
   .grid, .stats { grid-template-columns: minmax(0, 1fr); }
   .big { font-size: var(--t-3xl); }
+}
+
+/* Phone turned sideways: little height, so put logo, tabs and avatar on one
+   row, let the bar scroll away instead of sticking, and respect the notch. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .side {
+    position: relative; flex-wrap: nowrap; gap: 12px;
+    padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  }
+  .brand { flex: none; min-height: 36px; }
+  .brand span, .brand strong { white-space: nowrap; }
+  .side-nav { order: 0; flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; }
+  .side-person { position: static; flex: none; }
+  .main { padding: 20px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
