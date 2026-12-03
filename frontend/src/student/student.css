@@ -47,7 +47,7 @@ tr.you td:last-child { border-radius: 0 var(--r-row) var(--r-row) 0; }
 .history-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin: 12px 0 8px; }
 .history-value { font-family: var(--display); font-size: var(--t-2xl); font-weight: 700; font-variant-numeric: tabular-nums; }
 .history-graph { width: 100%; color: var(--muted); }
-.history-graph svg { overflow: visible; touch-action: pan-y; }
+.history-graph svg { overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .chart { width: 100%; height: auto; display: block; }
 .chart-line { fill: none; stroke: var(--mallard); stroke-width: 3; stroke-linejoin: round; }
 

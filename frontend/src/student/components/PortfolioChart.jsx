@@ -91,6 +91,16 @@ export default function PortfolioChart({ total }) {
     setHoverIndex(Math.max(0, Math.min(points.length - 1, selected)))
   }
 
+  function startInspect(event) {
+    // Touch: inspect on tap and keep tracking the finger while it drags across the chart.
+    if (event.pointerType !== 'mouse') event.currentTarget.setPointerCapture?.(event.pointerId)
+    inspect(event)
+  }
+
+  function endInspect(event) {
+    if (event.pointerType !== 'mouse') setHoverIndex(null)
+  }
+
   return (
     <section className="portfolio-overview" aria-label="Portfolio performance">
       <header className="portfolio-overview-header">
@@ -137,7 +147,10 @@ export default function PortfolioChart({ total }) {
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             role="img"
             aria-label={`${range} portfolio ${view === 'value' ? 'account value' : 'investment gain'} history. Starting value ${money(first.value)}, latest value ${money(last.value)}.`}
+            onPointerDown={startInspect}
             onPointerMove={inspect}
+            onPointerUp={endInspect}
+            onPointerCancel={() => setHoverIndex(null)}
             onPointerLeave={() => setHoverIndex(null)}
           >
           <defs>

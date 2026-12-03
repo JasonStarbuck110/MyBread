@@ -56,6 +56,14 @@ export default function PriceHistoryChart({ symbol, total, refreshKey }) {
     const x = ((event.clientX - rect.left) / rect.width) * 720
     setSelected(Math.min(points.length - 1, Math.max(0, Math.round((x - 64) / 610 * (points.length - 1)))))
   }
+  function startInspect(event) {
+    // Touch: inspect on tap and keep tracking the finger while it drags across the chart.
+    if (event.pointerType !== 'mouse') event.currentTarget.setPointerCapture?.(event.pointerId)
+    inspect(event)
+  }
+  function endInspect(event) {
+    if (event.pointerType !== 'mouse') setSelected(null)
+  }
   return <div className="price-history">
     <div className="history-summary">
       <div>
@@ -76,7 +84,8 @@ export default function PriceHistoryChart({ symbol, total, refreshKey }) {
     {!loading && !error && showChart && <div className="history-graph">
       <svg viewBox="0 0 720 250" className="chart" role="img"
         aria-label={`${symbol || 'Portfolio'} price history for ${range}. Starts at ${money(first.value)}, ends at ${money(last.value)}.`}
-        onPointerMove={inspect} onPointerLeave={() => setSelected(null)}>
+        onPointerDown={startInspect} onPointerMove={inspect}
+        onPointerUp={endInspect} onPointerCancel={() => setSelected(null)} onPointerLeave={() => setSelected(null)}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={lineColor} stopOpacity=".22" />
@@ -95,7 +104,7 @@ export default function PriceHistoryChart({ symbol, total, refreshKey }) {
         </g>}
         {[0, Math.floor((points.length - 1) / 2), points.length - 1].map((index, i) => <text key={i} x={toX(index)} y="243" fontSize="12" textAnchor={i === 0 ? 'start' : i === 2 ? 'end' : 'middle'} fill="currentColor">{dateLabel(points[index].timestamp, range)}</text>)}
       </svg>
-      <p className="note">Move your cursor over the chart to inspect historical values. Market history may be delayed.</p>
+      <p className="note">Hover over the chart, or touch and drag on mobile, to inspect historical values. Market history may be delayed.</p>
     </div>}
     {!symbol && <p className="note">Portfolio history is reconstructed from simulated activity and historical market prices; earlier values are estimates.</p>}
   </div>
