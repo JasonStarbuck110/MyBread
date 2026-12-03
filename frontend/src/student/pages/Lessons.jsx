@@ -60,7 +60,7 @@ export default function Lessons({
       <header className="page-head">
         <h1>Lessons</h1>
         <p>
-          Each module has short mini-lessons with a quick check, then a 5-question quiz.
+          Each module has short mini-lessons with a quick check, then a 5&#8209;question quiz.
           Get 4 right to pass and unlock the next module.
         </p>
         <p className="lessons-summary"><strong>{passed} of {lessons.length}</strong> modules passed</p>

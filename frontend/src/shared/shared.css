@@ -140,7 +140,7 @@ button.person:hover { background: rgba(255, 255, 255, 0.08); }
 /* Page header */
 .page-head { margin-bottom: 28px; }
 .page-head h1 { font-size: clamp(var(--t-2xl), 3.2vw, var(--t-3xl)); }
-.page-head p { margin-top: 6px; color: var(--muted); font-size: var(--t-md); max-width: 62ch; text-wrap: balance; }
+.page-head p { margin-top: 6px; color: var(--muted); font-size: var(--t-md); }
 .head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 
 /* Surfaces */
