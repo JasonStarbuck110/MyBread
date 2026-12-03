@@ -81,68 +81,93 @@ async function loadActivity(studentId, assignment, day) {
     };
 }
 // Check for completed quests and award experience points
-async function awardCompletedQuests(assignmentId, studentId, activity, now) {
+async function claimCompletedQuest(
+    assignmentId,
+    studentId,
+    questId,
+    activity,
+    now
+) {
     const session = await mongoose.startSession();
-    let awardedExp = 0;
-    let awardedCount = 0;
+    var awardedExp = 0;
 
     try {
         await session.withTransaction(async () => {
             awardedExp = 0;
-            awardedCount = 0;
-            const assignment = await DailyQuest.findById(assignmentId)
-                .session(session);
-            if (!assignment) throw new Error("Daily quest assignment disappeared");
 
-            let changed = false;
-            for (const quest of assignment.quests) {
-                const progress = progressFor(quest.questId, activity);
-                if (progress < quest.target) continue;
+            const assignment = await DailyQuest.findOne({
+                _id: assignmentId,
+                studentId
+            }).session(session);
 
-                if (!quest.completedAt) {
-                    quest.completedAt = now;
-                    changed = true;
-                }
-                if (assignment.rewardedQuestIds.includes(quest.questId)) continue;
-
-                assignment.rewardedQuestIds.push(quest.questId);
-                changed = true;
-                awardedExp += quest.rewardXp;
-                awardedCount += 1;
-                await ExpTransaction.create([{
-                    studentId,
-                    amount: quest.rewardXp,
-                    reason: `Daily quest completed: ${quest.title}`.slice(0, 200),
-                    sourceType: "quest",
-                    sourceId: `${assignment.dayKey}:${quest.questId}`
-                }], { session });
-            }
-
-            if (changed) await assignment.save({ session });
-            if (awardedExp > 0) {
-                await StudentProgress.findOneAndUpdate(
-                    { studentId },
-                    {
-                        $inc: { totalExp: awardedExp },
-                        $set: { lastActivityAt: now },
-                        $setOnInsert: { studentId }
-                    },
-                    {
-                        upsert: true,
-                        setDefaultsOnInsert: true,
-                        session
-                    }
+            if (!assignment) {
+                throw Object.assign(
+                    new Error("Daily quest assignment not found"),
+                    { status: 404 }
                 );
             }
+
+            const quest = assignment.quests.find(
+                q => q.questId === questId
+            );
+
+            if (!quest) {
+                throw Object.assign(
+                    new Error("Quest not assigned today"),
+                    { status: 404 }
+                );
+            }
+
+            if (assignment.rewardedQuestIds.includes(questId)) {
+                return;
+            }
+
+            const progress = progressFor(questId, activity);
+            if (progress < quest.target) {
+                throw Object.assign(
+                    new Error("Quest is not complete"),
+                    { status: 400 }
+                );
+            }
+
+            quest.completedAt = quest.completedAt || now;
+            assignment.rewardedQuestIds.push(questId);
+
+            await assignment.save({ session });
+
+            await ExpTransaction.create([{
+                studentId,
+                amount: quest.rewardXp,
+                reason: `Daily quest claimed: ${quest.title}`.slice(0, 200),
+                sourceType: "quest",
+                sourceId: `${assignment.dayKey}:${questId}`
+            }], { session });
+
+            await StudentProgress.findOneAndUpdate(
+                { studentId },
+                {
+                    $inc: { totalExp: quest.rewardXp },
+                    $set: { lastActivityAt: now },
+                    $setOnInsert: { studentId }
+                },
+                {
+                    upsert: true,
+                    setDefaultsOnInsert: true,
+                    session
+                }
+            );
+
+            awardedExp = quest.rewardXp;
         });
     } finally {
         await session.endSession();
     }
 
-    return { awardedExp, awardedCount };
+    return awardedExp;
 }
 
 router.use(authenticateToken, requireRole("student"));
+
 // Get the daily quests for the authenticated student
 router.get(
     "/",
@@ -151,12 +176,6 @@ router.get(
         const day = utcDay(now);
         const assignment = await getOrCreateDailyQuest(req.user.id, day.dayKey);
         const activity = await loadActivity(req.user.id, assignment, day);
-        const rewards = await awardCompletedQuests(
-            assignment._id,
-            req.user.id,
-            activity,
-            now
-        );
         const [updatedAssignment, progress] = await Promise.all([
             DailyQuest.findById(assignment._id).lean(),
             StudentProgress.findOne({ studentId: req.user.id })
@@ -184,8 +203,67 @@ router.get(
             dayKey: day.dayKey,
             quests,
             totalExp: progress?.totalExp ?? 0,
-            newlyAwardedExp: rewards.awardedExp,
-            newlyAwardedCount: rewards.awardedCount
+            newlyAwardedExp: 0,
+            newlyAwardedCount: 0
+        });
+    })
+);
+
+router.post(
+    "/claim/:questId",
+    asyncRoute(async (req, res) => {
+        const studentId = req.user.id;
+        const questId = req.params.questId;
+        const now = new Date();
+        const day = utcDay(now);
+        if (req.body?.dayKey !== day.dayKey) {
+            return res.status(409).json({
+                error: "Daily quests have reset. Refresh the dashboard."
+            });
+        }
+
+        const assignment = await getOrCreateDailyQuest(
+            studentId,
+            day.dayKey
+        );
+
+        const activity = await loadActivity(
+            studentId,
+            assignment,
+            day
+        );
+
+        var awardedExp;
+
+        try {
+            awardedExp = await claimCompletedQuest(
+                assignment._id,
+                studentId,
+                questId,
+                activity,
+                now
+            );
+        } catch (error) {
+            if (error.status === 400 || error.status === 404) {
+                return res.status(error.status).json({
+                    error: error.message
+                });
+            }
+
+            throw error;
+        }
+
+        const progress = await StudentProgress
+            .findOne({ studentId })
+            .select("totalExp")
+            .lean();
+
+        return res.json({
+            questId,
+            claimed: true,
+            alreadyClaimed: awardedExp === 0,
+            awardedExp,
+            totalExp: progress?.totalExp ?? 0
         });
     })
 );

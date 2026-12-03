@@ -92,6 +92,28 @@
   .dash-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Daily quest claim button */
+.dash-quest-claim {
+    background: #3C6E4D;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.dash-quest-claim:hover:not(:disabled) {
+    background: #30583E;
+}
+
+.dash-quest-claim:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 @media (max-width: 600px) {
   .dash-hero-body { padding: 24px 20px; }
   .dash-card { padding: 20px; }

@@ -24,3 +24,17 @@ export function recordLessonReview(token, lessonId, sectionIndex) {
     body: JSON.stringify({ lessonId, sectionIndex })
   })
 }
+
+export function claimDailyQuest(token, questId, dayKey) {
+    return request(
+        `/api/quests/claim/${encodeURIComponent(questId)}`,
+        token,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ dayKey })
+        }
+    )
+}

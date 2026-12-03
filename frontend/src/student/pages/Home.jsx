@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import ToastMeter from '../components/ToastMeter'
 import { money } from '../data'
 import { getLevelInfo } from '../../shared/mockData'
-import { fetchDailyQuests } from '../questsApi'
+import { fetchDailyQuests, claimDailyQuest } from '../questsApi'
 import { moduleMiniCount } from '../lessonModule/moduleProgress'
 import '../dashboard.css'
 
@@ -57,6 +57,9 @@ export default function Home({
 	const [dailyQuestData, setDailyQuestData] = useState(null)
 	const [dailyQuestError, setDailyQuestError] = useState('')
 	const [dailyQuestLoading, setDailyQuestLoading] = useState(true)
+	const [claimingQuest, setClaimingQuest] = useState(null)
+	const [questRewardNotice, setQuestRewardNotice] = useState('')
+	const [questClaimError, setQuestClaimError] = useState('')
 	const next = lessons.find(l => l.status === 'next')
 	const { level, xpCurrent, xpNext, isMaxLevel } = getLevelInfo(xp)
 	const classNames = classes.map(cls => cls.name).filter(Boolean).join(', ')
@@ -65,7 +68,7 @@ export default function Home({
 	const openAssignments = assignments.filter(a => !['rewarded', 'completed', 'previously_completed'].includes(a.completionStatus))
 
 	useEffect(() => {
-		let cancelled = false
+		var cancelled = false
 
 		fetchDailyQuests(token)
 			.then(data => {
@@ -84,6 +87,68 @@ export default function Home({
 			cancelled = true
 		}
 	}, [token, onQuestSync])
+
+	useEffect(() => {
+		if (!questRewardNotice) return
+
+		const timer = setTimeout(() => {
+			setQuestRewardNotice('')
+		}, 5000)
+
+		return () => clearTimeout(timer)
+	}, [questRewardNotice])
+
+	async function handleClaimQuest(questId) {
+		if (claimingQuest !== null) return
+
+		setClaimingQuest(questId)
+		setQuestClaimError('')
+		setQuestRewardNotice('')
+
+		try {
+			const result = await claimDailyQuest(
+				token,
+				questId,
+				dailyQuestData.dayKey
+			)
+
+			setDailyQuestData(previous => ({
+				...previous,
+				totalExp: result.totalExp,
+				quests: previous.quests.map(quest =>
+					quest.id === questId
+						? {
+							...quest,
+							completed: true,
+							rewarded: true,
+							progress: quest.target
+						}
+						: quest
+				)
+			}))
+
+			if (Number.isFinite(result.totalExp)) {
+				onQuestSync(result.totalExp)
+			}
+
+			if (result.awardedExp > 0) {
+				setQuestRewardNotice(
+					`Daily quest reward: +${result.awardedExp} XP!`
+				)
+			} else {
+				setQuestRewardNotice(
+					'This quest reward has already been claimed.'
+				)
+			}
+
+		} catch (error) {
+			setQuestClaimError(
+				error.message || 'Could not claim quest reward.'
+			)
+		} finally {
+			setClaimingQuest(null)
+		}
+	}
 
 	return (
 		<div className="dash">
@@ -139,7 +204,6 @@ export default function Home({
 					</p>
 				</div>
 			</section>
-
 			<div className="dash-grid">
 				<section className="dash-card" aria-labelledby="dash-quests">
 					<div className="dash-card-head">
@@ -149,9 +213,14 @@ export default function Home({
 					{dailyQuestLoading && <p className="muted">Loading today&apos;s quests…</p>}
 					{dailyQuestError && <p role="alert" className="alert">{dailyQuestError}</p>}
 					{questActivityError && <p role="alert" className="alert">{questActivityError}</p>}
-					{dailyQuestData?.newlyAwardedExp > 0 && (
+					{questRewardNotice && (
 						<p className="dash-quest-reward" role="status">
-							You earned {dailyQuestData.newlyAwardedExp} XP from daily quests.
+							{questRewardNotice}
+						</p>
+					)}
+					{questClaimError && (
+						<p className="alert" role="alert">
+							{questClaimError}
 						</p>
 					)}
 					{!dailyQuestLoading && !dailyQuestError && dailyQuestData?.quests?.length > 0 && (
@@ -162,9 +231,26 @@ export default function Home({
 									<li key={quest.id} className={quest.rewarded ? 'dash-quest-item is-done' : 'dash-quest-item'}>
 										<div className="dash-quest-heading">
 											<strong>{quest.title}</strong>
-											<span className={quest.rewarded ? 'chip ok' : 'reward'}>
-												{quest.rewarded ? 'Claimed' : `+${quest.rewardXp} XP`}
-											</span>
+											{quest.rewarded ? (
+												<span className="chip ok">
+													Claimed
+												</span>
+											) : quest.completed ? (
+												<button
+													type="button"
+													className="btn small dash-quest-claim"
+													disabled={claimingQuest !== null}
+													onClick={() => handleClaimQuest(quest.id)}
+												>
+													{claimingQuest === quest.id
+														? 'Claiming...'
+														: `Claim +${quest.rewardXp} XP`}
+												</button>
+											) : (
+												<span className="reward">
+													+{quest.rewardXp} XP
+												</span>
+											)}
 										</div>
 										<p>{quest.description}</p>
 										<div
@@ -187,7 +273,6 @@ export default function Home({
 						</ul>
 					)}
 				</section>
-
 				<section className="dash-card dash-money" aria-labelledby="dash-portfolio">
 					<h3 className="dash-card-title" id="dash-portfolio">Your portfolio</h3>
 					<p className="dash-portfolio-value num">{money(total)}</p>
@@ -200,7 +285,6 @@ export default function Home({
 					</button>
 				</section>
 			</div>
-
 			<section className="dash-card" aria-labelledby="dash-assigned">
 				<div className="dash-card-head">
 					<h3 className="dash-card-title" id="dash-assigned">Assigned by your teacher</h3>
