@@ -37,7 +37,7 @@ A financial-literacy platform for classrooms. Students learn money basics throug
 
 ```
 MyBread/
-├── Backend/
+├── backend/
 │   ├── server.js          # Express app entry point
 │   ├── database.js        # MongoDB connection
 │   ├── middleware/        # Auth middleware
