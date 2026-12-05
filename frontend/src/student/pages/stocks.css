@@ -119,7 +119,7 @@
 
 .stocks-row {
   display: grid;
-  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   margin-bottom: 20px;
 }
@@ -129,9 +129,9 @@
   margin: 0;
 }
 
-@container (min-width: 900px) {
+@container (min-width: 1000px) {
   .stocks-row {
-    grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr);
+    grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
   }
 }
 
@@ -446,6 +446,10 @@
     margin-bottom: 16px;
     background: rgba(60, 110, 77, 0.08);
     border-radius: 10px;
+    min-width: 0;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
 }
 
 .stocks-tabs button {
@@ -467,4 +471,17 @@
 .stocks-tabs button.active {
     background: #3C6E4D;
     color: #FFFFFF;
+}
+
+@media (max-width: 900px) {
+    .stocks-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stocks-tabs button {
+        min-width: 0;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: normal;
+    }
 }
