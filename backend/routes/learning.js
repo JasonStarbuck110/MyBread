@@ -159,9 +159,9 @@ router.post(
 
 router.post(
     "/lessons/:lessonId/attempt",
-    lockStudentRole,
     authenticateToken,
     requireRole("student"),
+    lockStudentRole,
     asyncRoute(async (req, res) => {
         const { lessonId } = req.params;
         const { answers } = req.body ?? {};
@@ -265,9 +265,9 @@ router.post(
 
 router.post(
     "/lessons/:lessonId/abandon",
-    lockStudentRole,
     authenticateToken,
     requireRole("student"),
+    lockStudentRole,
     asyncRoute(async (req, res) => {
         const numericId = Number(req.params.lessonId);
         const lesson = Number.isSafeInteger(numericId) ? LESSON_CATALOG[numericId] : null;
