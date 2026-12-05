@@ -109,6 +109,7 @@ const MINI_CHECK_ANSWERS = Object.freeze({
 
 router.post(
     "/lessons/:lessonId/mini-lessons/:sectionIndex/complete",
+    lockStudentRole,
     authenticateToken,
     requireRole("student"),
     asyncRoute(async (req, res) => {
@@ -158,6 +159,7 @@ router.post(
 
 router.post(
     "/lessons/:lessonId/attempt",
+    lockStudentRole,
     authenticateToken,
     requireRole("student"),
     asyncRoute(async (req, res) => {
@@ -263,6 +265,7 @@ router.post(
 
 router.post(
     "/lessons/:lessonId/abandon",
+    lockStudentRole,
     authenticateToken,
     requireRole("student"),
     asyncRoute(async (req, res) => {

@@ -25,7 +25,7 @@ const asyncRoute = (handler) => (req, res, next) => {
 const symbolPattern = /^[A-Z][A-Z0-9.-]{0,14}$/;
 const REWARDS = Object.freeze({ 1: 500, 2: 500, 3: 500, 4: 500, 5: 500 });
 
-router.use(authenticateToken, requireRole("student"), lockStudentRole);
+router.use(authenticateToken, requireRole("student"));
 
 async function portfolioDocument(studentId) {
   return TradingPortfolio.findOneAndUpdate(
@@ -73,7 +73,7 @@ router.get("/portfolio/history", asyncRoute(async (req, res) => {
   res.json(await getPortfolioHistory(portfolio, range));
 }));
 
-router.post("/trades/buy", asyncRoute(async (req, res) => {
+router.post("/trades/buy", lockStudentRole, asyncRoute(async (req, res) => {
   const { symbol, amountCents } = req.body || {};
   if (typeof symbol !== "string" || !symbolPattern.test(symbol) ||
       !Number.isSafeInteger(amountCents) || amountCents <= 0) {
@@ -86,7 +86,7 @@ router.post("/trades/buy", asyncRoute(async (req, res) => {
     sharesUnits: portfolio.holdings[symbol] });
 }));
 
-router.post("/trades/sell", asyncRoute(async (req, res) => {
+router.post("/trades/sell", lockStudentRole, asyncRoute(async (req, res) => {
   const { symbol, sharesToSell } = req.body || {};
   if (typeof symbol !== "string" || !symbolPattern.test(symbol) ||
       !Number.isFinite(sharesToSell) || sharesToSell <= 0) {
