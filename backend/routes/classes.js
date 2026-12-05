@@ -8,6 +8,7 @@ const mongoose = require("mongoose");
 const Class = require("../models/Class");
 const Enrollment = require("../models/Enrollment");
 const { authenticateToken, requireRole } = require("../middleware/auth");
+const lockStudentRole = require("../middleware/lockStudentRole");
 const router = express.Router();
 const asyncRoute = (handler) => (req, res, next) =>
     Promise.resolve(handler(req, res, next)).catch(next);
@@ -70,6 +71,7 @@ router.post(
     "/join",
     authenticateToken,
     requireRole("student"),
+    lockStudentRole,
     asyncRoute(async (req, res) => {
         const code = typeof req.body.enrollmentCode === "string"
             ? req.body.enrollmentCode.trim().toUpperCase()

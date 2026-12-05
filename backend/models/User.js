@@ -36,6 +36,22 @@ const userSchema = new mongoose.Schema(
             required: true
         },
 
+        loginCount: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
+
+        roleSelectionOpen: {
+            type: Boolean,
+            default: false
+        },
+
+        roleChangedAt: {
+            type: Date,
+            default: null
+        },
+
         isActive: {
             type: Boolean,
             default: true

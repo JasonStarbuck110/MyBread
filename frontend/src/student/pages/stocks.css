@@ -119,7 +119,7 @@
 
 .stocks-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
   gap: 20px;
   margin-bottom: 20px;
 }
@@ -429,4 +429,42 @@
   .loaf-facts { gap: 8px 24px; }
   .loaf-strip { height: 36px; }
   .stock-detail-actions { flex-direction: column; align-items: flex-start; }
+}
+
+.stocks-tab-card {
+    min-width: 0;
+}
+
+.stocks-tab-card [hidden] {
+    display: none !important;
+}
+
+.stocks-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 16px;
+    background: rgba(60, 110, 77, 0.08);
+    border-radius: 10px;
+}
+
+.stocks-tabs button {
+    flex: 1;
+    padding: 10px 8px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.stocks-tabs button:hover {
+    background: rgba(60, 110, 77, 0.12);
+}
+
+.stocks-tabs button.active {
+    background: #3C6E4D;
+    color: #FFFFFF;
 }

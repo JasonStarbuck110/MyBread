@@ -8,6 +8,7 @@ const { authenticateToken } = require("../middleware/auth");
 const StudentProgress = require("../models/StudentProgress");
 const router = express.Router();
 const googleClient = new OAuth2Client();
+const lockStudentRole = require("../middleware/lockStudentRole");
 const { rateLimit } = require("express-rate-limit");
 const { sendVerificationEmail, createVerificationToken } = require("../services/verificationEmail");
 const {
@@ -24,10 +25,40 @@ const authLimiter = rateLimit({
         error: "Too many authentication attempts. Please try again later."
     }
 });
-
 const asyncRoute = fn => (req, res, next) => {
     Promise.resolve(fn(req, res, next)).catch(next);
 };
+
+async function recordSuccessfulLogin(userId) {
+    await User.updateOne(
+        { _id: userId },
+        [
+            {
+                $set: {
+                    loginCount: {
+                        $add: [
+                            { $ifNull: ["$loginCount", 0] },
+                            1
+                        ]
+                    },
+
+                    roleSelectionOpen: {
+                        $and: [
+                            { $eq: ["$role", "student"] },
+                            { $eq: ["$roleSelectionOpen", true] },
+                            {
+                                $eq: [
+                                    { $ifNull: ["$loginCount", 0] },
+                                    0
+                                ]
+                            }
+                        ]
+                    }
+                }
+            }
+        ]
+    );
+}
 
 // Configure remembered session after successful auth
 async function configureRememberedLogin(req, res, user) {
@@ -248,8 +279,9 @@ router.post("/register", authLimiter, asyncRoute(async (req, res) => {
         name: cleanName,
         email: cleanEmail,
         passwordHash,
-        role,
-
+        role: "student",
+        roleSelectionOpen: true,
+        loginCount: 0,
         emailVerificationRequired: true,
         emailVerifiedAt: null,
         emailVerificationTokenHash: tokenHash,
@@ -566,6 +598,8 @@ router.post("/google", authLimiter, asyncRoute(async (req, res) => {
                     name,
                     email,
                     role: "student",
+                    roleSelectionOpen: true,
+                    loginCount: 0,
                     isActive: true,
                     emailVerificationRequired: false,
                     emailVerifiedAt: new Date()
@@ -601,6 +635,8 @@ router.post("/google", authLimiter, asyncRoute(async (req, res) => {
             { upsert: true, new: true, setDefaultsOnInsert: true }
         );
     }
+    // Record successful login
+    await recordSuccessfulLogin(user._id);
 
     // Configure remember 30 day login
     await configureRememberedLogin(req, res, user);
@@ -669,6 +705,9 @@ router.post("/login", authLimiter, asyncRoute(async (req, res) => {
     if (!secret) {
         throw new Error("JWT_SECRET is not configured");
     }
+
+    // Record successful login
+    await recordSuccessfulLogin(user._id);
 
     // Configure remember 30 day login
     await configureRememberedLogin(req, res, user);
@@ -797,6 +836,88 @@ router.post(
             message: "Logged out successfully"
         });
     })
+);
+
+router.get(
+    "/role-eligibility",
+    authenticateToken,
+    asyncRoute(async (req, res) => {
+        const eligible = await User.exists({
+            _id: req.user.id,
+            role: "student",
+            loginCount: 1,
+            roleSelectionOpen: true,
+            roleChangedAt: null,
+            isActive: true
+        });
+
+        res.set("Cache-Control", "no-store");
+
+        return res.json({
+            canBecomeTeacher: Boolean(eligible)
+        });
+    })
+);
+
+router.post(
+    "/become-teacher",
+    authenticateToken,
+    asyncRoute(async (req, res) => {
+        if (req.body?.confirm !== true) {
+            return res.status(400).json({
+                error: "Confirmation is required."
+            });
+        }
+
+        const user = await User.findOneAndUpdate(
+            {
+                _id: req.user.id,
+                role: "student",
+                loginCount: 1,
+                roleSelectionOpen: true,
+                roleChangedAt: null,
+                isActive: true
+            },
+            {
+                $set: {
+                    role: "teacher",
+                    roleSelectionOpen: false,
+                    roleChangedAt: new Date()
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!user) {
+            return res.status(403).json({
+                error: "You are no longer eligible to change roles."
+            });
+        }
+
+        return res.json({
+            message: "Account successfully converted to Teacher.",
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
+        });
+    })
+);
+
+router.post(
+    "/lock-student-role",
+    authenticateToken,
+    lockStudentRole,
+    (req, res) => {
+        return res.json({
+            canBecomeTeacher: false
+        });
+    }
 );
 
 router.get("/me", authenticateToken, asyncRoute(async (req, res) => {

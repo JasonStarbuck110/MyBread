@@ -7,6 +7,7 @@ const QuizAttempt = require("../models/QuizAttempt");
 const StudentProgress = require("../models/StudentProgress");
 const TradingPortfolio = require("../models/TradingPortfolio");
 const { authenticateToken, requireRole } = require("../middleware/auth");
+const lockStudentRole = require("../middleware/lockStudentRole");
 const { LESSON_CATALOG } = require("../learning/lessonCatalog");
 const {
     chooseDailyQuests,
@@ -211,6 +212,7 @@ router.get(
 
 router.post(
     "/claim/:questId",
+    lockStudentRole,
     asyncRoute(async (req, res) => {
         const studentId = req.user.id;
         const questId = req.params.questId;
@@ -270,6 +272,7 @@ router.post(
 
 router.post(
     "/lesson-review",
+    lockStudentRole,
     asyncRoute(async (req, res) => {
         const lessonId = String(Number(req.body?.lessonId));
         const sectionIndex = Number(req.body?.sectionIndex);

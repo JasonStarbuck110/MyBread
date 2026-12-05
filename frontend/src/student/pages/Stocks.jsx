@@ -9,6 +9,8 @@ const SLICE_TONES = ['#1e6a55', '#5f9a7c', '#a9c79a', '#f2b04a', '#c9782f']
 
 export default function Stocks({ cash, holdings, total, stockValue, gain, backendPrices, portfolioError, refreshPortfolio }) {
   const [query, setQuery] = useState('')
+  const [tradeTab, setTradeTab] = useState('discover')
+  const [portfolioTab, setPortfolioTab] = useState('holdings')
   const [detailSymbol, setDetailSymbol] = useState('')
   const [ticker, setTicker] = useState('')
   const [mode, setMode] = useState('buy')
@@ -26,7 +28,7 @@ export default function Stocks({ cash, holdings, total, stockValue, gain, backen
     } catch { return [] }
   })
   const toggleWatch = symbol => setWatchlist(old => old.includes(symbol) ? old.filter(t => t !== symbol) : [...old, symbol].slice(0, 50))
-  useEffect(() => { try { localStorage.setItem('mybread:watchlist:v1', JSON.stringify(watchlist)) } catch { /* blocked storage */ } }, [watchlist])
+  useEffect(() => { try { localStorage.setItem('mybread:watchlist:v1', JSON.stringify(watchlist)) } catch { return } }, [watchlist])
   useEffect(() => {
     const term = query.trim()
     if (term.length < 2) return
@@ -91,7 +93,7 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
   const held = Object.entries(holdings)
   const profit = gain ?? 0
 
-  // Allocation strip: each holding by current value, largest first, then cash.
+  // Allocation strip: holdings by value, largest first, then cash
   const positions = held
     .map(([symbol, shares]) => ({ symbol, value: shares * stockInfo(symbol).price }))
     .filter(p => p.value > 0)
@@ -167,39 +169,69 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
             <PortfolioChart total={total} />
           </section>
 
-          <section className="panel ticket" aria-labelledby="ticket-title">
-            <h3 id="ticket-title">Simulated trade</h3>
-            {!ticker ? (
-              <p className="ticket-empty">Choose Trade next to any stock to buy or sell it here.</p>
-            ) : (
-              <form onSubmit={submit}>
-                <div className="ticket-stock">
-                  <strong>{ticker}</strong>
-                  <span>{price > 0 ? money(price) : 'Quote loading'}</span>
-                </div>
-                <p className="ticket-name">{stockInfo(ticker).name}</p>
-                <div className="ticket-mode" role="group" aria-label="Trade type">
-                  {['buy', 'sell'].map((m) => (
-                    <button type="button" key={m} aria-pressed={mode === m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>
-                      {m === 'buy' ? 'Buy' : 'Sell'}
-                    </button>
-                  ))}
-                </div>
-                <label className="ticket-field">
-                  <span>Amount in dollars</span>
-                  <input type="number" min="0" step="0.01" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="25.00" />
-                </label>
-                <p className="ticket-hint">
-                  {estShares > 0
-                    ? `That's about ${estShares.toFixed(4)} shares.`
-                    : mode === 'buy' ? `You have ${money(cash)} to invest.` : `You own ${money(ownedValue)} of ${ticker}.`}
-                </p>
-                <button className="ticket-submit" type="submit" disabled={busy || Boolean(portfolioError) || !(price > 0)}>
-                  {busy ? (mode === 'buy' ? 'Buying…' : 'Selling…') : `${mode === 'buy' ? 'Buy' : 'Sell'} ${ticker}`}
-                </button>
-              </form>
-            )}
-            {msg && <p className={msg.ok ? 'ticket-msg is-ok' : 'ticket-msg is-error'} role="status">{msg.text}</p>}
+          <section className="panel stocks-tab-card">
+            <div className="stocks-tabs" role="group" aria-label="Stock tools">
+              <button type="button" className={tradeTab === 'discover' ? 'active' : ''} aria-pressed={tradeTab === 'discover'} onClick={() => setTradeTab('discover')}>Discover stocks</button>
+              <button type="button" className={tradeTab === 'trade' ? 'active' : ''} aria-pressed={tradeTab === 'trade'} onClick={() => setTradeTab('trade')}>Simulated trade</button>
+            </div>
+            <div className="stocks-discover-card" hidden={tradeTab !== 'discover'}>
+              <label className="field">
+                <span>Search by ticker or company</span>
+                <input type="search" value={query} onChange={(e) => {
+                  setQuery(e.target.value)
+                  setRemoteResults([])
+                  setSearchError('')
+                  setSearching(false)
+                }} placeholder="Try AAPL or Microsoft" />
+              </label>
+              <ul className="list picks">
+                {matches.length === 0 && !searching && <li className="muted">No matches. Try a different ticker.</li>}
+                {matches.map(({symbol: t, name}) => (
+                  <li key={t}>
+                    <div><button className="stock-symbol-button" onClick={() => pickStock(t)}><strong>{t}</strong> <span className="muted">{name}</span></button></div>
+                    <span className="num">{stockInfo(t).price > 0 ? money(stockInfo(t).price) : ''}</span>
+                    <button type="button" className="btn ghost small" aria-pressed={watchlist.includes(t)} aria-label={`${watchlist.includes(t) ? 'Remove' : 'Add'} ${t} ${watchlist.includes(t) ? 'from' : 'to'} watchlist`} onClick={() => toggleWatch(t)}>{watchlist.includes(t) ? 'Watching' : 'Watch'}</button>
+                    <button className="btn ghost small" onClick={() => { pickStock(t); setMode('buy'); setTradeTab('trade') }}>Trade</button>
+                  </li>
+                ))}
+              </ul>
+              {searching && <p className="muted" role="status">Searching stock symbols…</p>}
+              {searchError && <p className="loss" role="status">{searchError}</p>}
+              <p className="note">Search uses Twelve Data. Prices load when you select a stock. For learning only.</p>
+            </div>
+            <div className="ticket" hidden={tradeTab !== 'trade'}>
+              {!ticker ? (
+                <p className="ticket-empty">Choose Trade next to any stock to buy or sell it here.</p>
+              ) : (
+                <form onSubmit={submit}>
+                  <div className="ticket-stock">
+                    <strong>{ticker}</strong>
+                    <span>{price > 0 ? money(price) : 'Quote loading'}</span>
+                  </div>
+                  <p className="ticket-name">{stockInfo(ticker).name}</p>
+                  <div className="ticket-mode" role="group" aria-label="Trade type">
+                    {['buy', 'sell'].map((m) => (
+                      <button type="button" key={m} aria-pressed={mode === m} className={mode === m ? 'on' : ''} onClick={() => setMode(m)}>
+                        {m === 'buy' ? 'Buy' : 'Sell'}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="ticket-field">
+                    <span>Amount in dollars</span>
+                    <input type="number" min="0" step="0.01" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="25.00" />
+                  </label>
+                  <p className="ticket-hint">
+                    {estShares > 0
+                      ? `That's about ${estShares.toFixed(4)} shares.`
+                      : mode === 'buy' ? `You have ${money(cash)} to invest.` : `You own ${money(ownedValue)} of ${ticker}.`}
+                  </p>
+                  <button className="ticket-submit" type="submit" disabled={busy || Boolean(portfolioError) || !(price > 0)}>
+                    {busy ? (mode === 'buy' ? 'Buying…' : 'Selling…') : `${mode === 'buy' ? 'Buy' : 'Sell'} ${ticker}`}
+                  </button>
+                </form>
+              )}
+              {msg && <p className={msg.ok ? 'ticket-msg is-ok' : 'ticket-msg is-error'} role="status">{msg.text}</p>}
+            </div>
           </section>
         </div>
 
@@ -218,7 +250,7 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
                   <span>Current price: <strong className="num">{stockInfo(detailSymbol).price > 0 ? money(stockInfo(detailSymbol).price) : 'Unavailable'}</strong></span>
                   <div className="stock-detail-buttons">
                     <button className="btn ghost" onClick={() => toggleWatch(detailSymbol)} aria-pressed={watchlist.includes(detailSymbol)}>{watchlist.includes(detailSymbol) ? 'Remove from watchlist' : 'Add to watchlist'}</button>
-                    <button className="btn" onClick={() => { setTicker(detailSymbol); setMode('buy'); setMsg(null) }}>Trade {detailSymbol}</button>
+                    <button className="btn" onClick={() => { setTicker(detailSymbol); setMode('buy'); setMsg(null); setTradeTab('trade') }}>Trade {detailSymbol}</button>
                   </div>
                 </div>
               </>
@@ -232,69 +264,43 @@ const stockInfo = (symbol) => quotes[symbol] || { name: STOCKS[symbol]?.name || 
             )}
           </section>
 
-          <section className="panel stocks-side-card">
-            <h3>My holdings</h3>
-            {held.length === 0 ? (
-              <p className="muted">You don't own any stocks yet. Search Discover stocks below to buy your first one.</p>
-            ) : (
-              <ul className="holdings">
-                {held.map(([t, sh]) => (
-                  <li key={t}>
-                    <button className="stock-symbol-button" onClick={() => setDetailSymbol(t)}>
-                      <strong>{t}</strong>
-                      <span className="muted">{sh.toFixed(5)} shares</span>
-                    </button>
-                    <span className="num">{money(sh * stockInfo(t).price)}</span>
-                    <button className="btn ghost small" onClick={() => { setDetailSymbol(t); setTicker(t); setMode('sell'); setMsg(null) }}>Trade</button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-
-        <div className="stocks-row">
-          <section className="panel stocks-discover-card">
-            <h3>Discover stocks</h3>
-            <label className="field">
-              <span>Search by ticker or company</span>
-              <input type="search" value={query} onChange={(e) => {
-                setQuery(e.target.value)
-                setRemoteResults([])
-                setSearchError('')
-                setSearching(false)
-              }} placeholder="Try AAPL or Microsoft" />
-            </label>
-            <ul className="list picks">
-              {matches.length === 0 && !searching && <li className="muted">No matches. Try a different ticker.</li>}
-              {matches.map(({symbol: t, name}) => (
-                <li key={t}>
-                  <div><button className="stock-symbol-button" onClick={() => pickStock(t)}><strong>{t}</strong> <span className="muted">{name}</span></button></div>
-                  <span className="num">{stockInfo(t).price > 0 ? money(stockInfo(t).price) : ''}</span>
-                  <button type="button" className="btn ghost small" aria-pressed={watchlist.includes(t)} aria-label={`${watchlist.includes(t) ? 'Remove' : 'Add'} ${t} ${watchlist.includes(t) ? 'from' : 'to'} watchlist`} onClick={() => toggleWatch(t)}>{watchlist.includes(t) ? 'Watching' : 'Watch'}</button>
-                  <button className="btn ghost small" onClick={() => { pickStock(t); setMode('buy') }}>Trade</button>
-                </li>
-              ))}
-            </ul>
-            {searching && <p className="muted" role="status">Searching stock symbols…</p>}
-            {searchError && <p className="loss" role="status">{searchError}</p>}
-            <p className="note">Search uses Twelve Data. Prices load when you select a stock. For learning only.</p>
-          </section>
-
-          <section className="panel stocks-side-card" aria-labelledby="watch-title">
-            <h3 id="watch-title">My watchlist</h3>
-            {watchlist.length === 0 ? (
-              <p className="muted">Choose Watch beside any stock to keep an eye on it here.</p>
-            ) : (
-              <ul className="watch-chips">
-                {watchlist.map(t => (
-                  <li key={t}>
-                    <button type="button" className="chip-open" onClick={() => pickStock(t)}>{t}</button>
-                    <button type="button" className="chip-remove" aria-label={`Remove ${t} from watchlist`} onClick={() => toggleWatch(t)}>×</button>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <section className="panel stocks-tab-card stocks-side-card">
+            <div className="stocks-tabs" role="group" aria-label="My stocks">
+              <button type="button" className={portfolioTab === 'holdings' ? 'active' : ''} aria-pressed={portfolioTab === 'holdings'} onClick={() => setPortfolioTab('holdings')}>My holdings</button>
+              <button type="button" className={portfolioTab === 'watchlist' ? 'active' : ''} aria-pressed={portfolioTab === 'watchlist'} onClick={() => setPortfolioTab('watchlist')}>My watchlist</button>
+            </div>
+            <div hidden={portfolioTab !== 'holdings'}>
+              {held.length === 0 ? (
+                <p className="muted">You don't own any stocks yet. Search Discover stocks to buy your first one.</p>
+              ) : (
+                <ul className="holdings">
+                  {held.map(([t, sh]) => (
+                    <li key={t}>
+                      <button className="stock-symbol-button" onClick={() => setDetailSymbol(t)}>
+                        <strong>{t}</strong>
+                        <span className="muted">{sh.toFixed(5)} shares</span>
+                      </button>
+                      <span className="num">{money(sh * stockInfo(t).price)}</span>
+                      <button className="btn ghost small" onClick={() => { setDetailSymbol(t); setTicker(t); setMode('sell'); setMsg(null); setTradeTab('trade') }}>Trade</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div hidden={portfolioTab !== 'watchlist'}>
+              {watchlist.length === 0 ? (
+                <p className="muted">Choose Watch beside any stock to keep an eye on it here.</p>
+              ) : (
+                <ul className="watch-chips">
+                  {watchlist.map(t => (
+                    <li key={t}>
+                      <button type="button" className="chip-open" onClick={() => pickStock(t)}>{t}</button>
+                      <button type="button" className="chip-remove" aria-label={`Remove ${t} from watchlist`} onClick={() => toggleWatch(t)}>×</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </section>
         </div>
       </div>

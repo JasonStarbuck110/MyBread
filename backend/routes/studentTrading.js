@@ -5,7 +5,7 @@ const mongoose = require("mongoose");
 const MiniLessonCompletion = require("../models/MiniLessonCompletion");
 const ExpTransaction = require("../models/ExpTransaction");
 const StudentProgress = require("../models/StudentProgress");
-const MINI_REWARD_CENTS = 100; // $1.00 per mini-lesson
+const MINI_REWARD_CENTS = 100;
 const MINI_REWARD_XP = 10;
 const { authenticateToken, requireRole } = require("../middleware/auth");
 const TradingPortfolio = require("../models/TradingPortfolio");
@@ -17,6 +17,7 @@ const { getPortfolioSummary } = require("../trading/analytics");
 const { getPortfolioHistory, getStockHistory } = require("../trading/portfolioHistory");
 const { configurationFor } = require("../trading/marketHistory");
 const { searchSymbols } = require("../trading/symbolSearch");
+const lockStudentRole = require("../middleware/lockStudentRole");
 const router = express.Router();
 const asyncRoute = (handler) => (req, res, next) => {
   Promise.resolve().then(() => handler(req, res)).catch(next);
@@ -24,7 +25,7 @@ const asyncRoute = (handler) => (req, res, next) => {
 const symbolPattern = /^[A-Z][A-Z0-9.-]{0,14}$/;
 const REWARDS = Object.freeze({ 1: 500, 2: 500, 3: 500, 4: 500, 5: 500 });
 
-router.use(authenticateToken, requireRole("student"));
+router.use(authenticateToken, requireRole("student"), lockStudentRole);
 
 async function portfolioDocument(studentId) {
   return TradingPortfolio.findOneAndUpdate(

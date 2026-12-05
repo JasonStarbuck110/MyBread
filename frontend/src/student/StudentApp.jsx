@@ -22,6 +22,7 @@ import './student.css'
 import { fetchLearningProgress, submitLessonAttempt, completeMiniLesson, abandonLessonAttempt } from './learningApi'
 import { fetchAssignedLessons, syncAssignmentRewards } from './assignmentApi'
 import { recordLessonReview } from './questsApi'
+import { lockStudentRole } from './roleApi'
 
 const NAV = [
   { id: 'home', label: 'Home', icon: 'home' },
@@ -388,6 +389,13 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
     if (!lesson || lesson.status === 'todo' || !lesson.screens[sectionIndex]) return
     if (sectionIndex > 0 && !hasCompletedMini(miniProgress, id, sectionIndex - 1)) return
 
+    try {
+        await lockStudentRole(token)
+    } catch (error) {
+        window.alert(error.message)
+        return
+    }
+
     await recordQuestLessonReview(id, sectionIndex)
     setLessonTarget({ mode: 'mini', sectionIndex })
     setQuizId(id)
@@ -395,15 +403,22 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
     window.scrollTo(0, 0)
   }
 
-  const openQuiz = (id) => {
-    const lesson = lessons.find(l => l.id === id)
-    if (!lesson || lesson.status === 'todo' || !allMinisComplete(lesson, miniProgress)) return
+  const openQuiz = async (id) => {
+      const lesson = lessons.find(l => l.id === id)
+      if (!lesson || lesson.status === 'todo' || !allMinisComplete(lesson, miniProgress)) return
 
-    setLessonTarget({ mode: 'quiz', sectionIndex: 0 })
-    setQuizId(id)
-    setQuizSubmitted(false)
-    setPage('quiz')
-    window.scrollTo(0, 0)
+      try {
+          await lockStudentRole(token)
+      } catch (error) {
+          window.alert(error.message)
+          return
+      }
+
+      setLessonTarget({ mode: 'quiz', sectionIndex: 0 })
+      setQuizId(id)
+      setQuizSubmitted(false)
+      setPage('quiz')
+      window.scrollTo(0, 0)
   }
 
   const openLesson = (id) => {
@@ -623,8 +638,16 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
         )}
         {page === 'achievements' && <Achievements token={token} />}
         {page === 'links' && <Links links={links} />}
-        {page === 'account' && <Account user={user} classes={classes} xp={xp} onJoin={() => setJoinOpen(true)} onLogout={onLogout} />}
-      {exitTarget !== null && (
+        {page === 'account' && (
+            <Account
+                user={user}
+                token={token}
+                classes={classes}
+                xp={xp}
+                onJoin={() => setJoinOpen(true)}
+                onLogout={onLogout}
+            />
+        )}      {exitTarget !== null && (
         <div className="q-exit-overlay">
           <div
             className="q-exit-modal"

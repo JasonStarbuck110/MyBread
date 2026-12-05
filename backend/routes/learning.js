@@ -8,6 +8,7 @@ const ExpTransaction = require("../models/ExpTransaction");
 const StudentProgress = require("../models/StudentProgress");
 const MiniLessonCompletion = require("../models/MiniLessonCompletion");
 const { levelFromXp } = require("../services/levelLogic");
+const lockStudentRole = require("../middleware/lockStudentRole");
 const router = express.Router();
 const asyncRoute = fn => (req, res, next) => {
     Promise.resolve(fn(req, res, next)).catch(next);
