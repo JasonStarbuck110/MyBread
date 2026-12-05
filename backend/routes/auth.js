@@ -41,7 +41,6 @@ async function recordSuccessfulLogin(userId) {
                             1
                         ]
                     },
-
                     roleSelectionOpen: {
                         $and: [
                             { $eq: ["$role", "student"] },
@@ -56,7 +55,8 @@ async function recordSuccessfulLogin(userId) {
                     }
                 }
             }
-        ]
+        ],
+        { updatePipeline: true }
     );
 }
 
