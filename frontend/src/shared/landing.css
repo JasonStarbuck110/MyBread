@@ -2,6 +2,8 @@
 .lp {
   --lp-max: 1180px;
   --lp-gutter: clamp(20px, 4vw, 48px);
+  --lp-pad-l: max(var(--lp-gutter), env(safe-area-inset-left));
+  --lp-pad-r: max(var(--lp-gutter), env(safe-area-inset-right));
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--page);
@@ -32,7 +34,7 @@
 .lp-nav {
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; gap: 24px;
-  padding: 14px max(var(--lp-gutter), calc((100% - var(--lp-max)) / 2));
+  padding: 14px max(var(--lp-pad-r), calc((100% - var(--lp-max)) / 2)) 14px max(var(--lp-pad-l), calc((100% - var(--lp-max)) / 2));
   background: var(--side);
   color: var(--side-text);
 }
@@ -61,7 +63,7 @@
   max-width: var(--lp-max);
   margin-left: auto; margin-right: auto;
 }
-.lp-section { padding: clamp(64px, 9vw, 112px) var(--lp-gutter) 0; box-sizing: content-box; scroll-margin-top: 24px; }
+.lp-section { padding: clamp(64px, 9vw, 112px) var(--lp-pad-r) 0 var(--lp-pad-l); box-sizing: content-box; scroll-margin-top: 24px; }
 .lp-section h2 { font-size: clamp(30px, 4vw, 44px); line-height: 1.08; max-width: 18ch; }
 .lp-eyebrow {
   margin: 0 0 12px;
@@ -76,7 +78,7 @@
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(32px, 5vw, 72px);
-  padding: clamp(40px, 7vw, 88px) var(--lp-gutter) 0;
+  padding: clamp(40px, 7vw, 88px) var(--lp-pad-r) 0 var(--lp-pad-l);
   box-sizing: content-box;
 }
 .lp-hero h1 {
@@ -234,7 +236,7 @@
 /* Footer */
 .lp-footer {
   margin-top: clamp(64px, 9vw, 112px);
-  padding: 32px var(--lp-gutter) 48px;
+  padding: 32px var(--lp-pad-r) 48px var(--lp-pad-l);
   border-top: 1px solid var(--line);
   box-sizing: content-box;
   font-size: var(--t-sm); color: var(--muted);
@@ -275,6 +277,20 @@
 
 @media (max-width: 360px) {
   .lp-brand span { display: none; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .lp-nav { position: static; padding-top: 8px; padding-bottom: 8px; }
+  .lp-brand { font-size: 20px; }
+  .lp-brand img { width: 30px; height: 30px; }
+  .lp-nav-actions .lp-btn { height: 38px; padding: 0 14px; font-size: 15px; }
+  .lp-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 28px;
+    padding-top: 28px;
+  }
+  .lp-hero h1 { font-size: clamp(30px, 4.6vw, 44px); max-width: 12ch; }
+  .lp-lede { margin-top: 14px; font-size: 16px; }
 }
 
 /* Glide to sections from top bar links */
