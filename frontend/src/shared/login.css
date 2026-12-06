@@ -61,6 +61,9 @@
 }
 
 .mybread-sign-in .mybread-wordmark {
+  display: block;
+  width: fit-content;
+  text-decoration: none;
   padding: 28px 28px 0;
   font-family: var(--display);
   font-size: 30px;

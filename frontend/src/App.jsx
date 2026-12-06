@@ -2,6 +2,7 @@ import VerifyEmail from './shared/VerifyEmail'
 import { useEffect, useState } from 'react'
 import './shared/shared.css'
 import Login from './shared/Login'
+import Landing from './shared/Landing'
 import StudentApp from './student/StudentApp'
 import TeacherApp from './teacher/TeacherApp'
 import ResetPassword from './shared/ResetPassword'
@@ -70,7 +71,15 @@ function tokenExpiresSoon(token) {
   }
 }
 
+// Which public screen a signed-out visitor sees for a given path
+function publicViewFor(pathname) {
+  if (pathname === '/login' || pathname === '/join-class') return 'login'
+  if (pathname === '/signup') return 'signup'
+  return 'landing'
+}
+
 export default function App() {
+  const [publicView, setPublicView] = useState(() => publicViewFor(window.location.pathname))
   const [user, setUser] = useState(null)
   const [token, setToken] = useState(null)
   const [checkingAuth, setCheckingAuth] = useState(true)
@@ -146,6 +155,28 @@ export default function App() {
       )
     }
   }, [user, token])
+
+  // Keep the public screen in step with the browser's back and forward buttons
+  useEffect(() => {
+    const onPopState = () => setPublicView(publicViewFor(window.location.pathname))
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  // Once signed in, drop /login or /signup from the address bar
+  useEffect(() => {
+    if (user && (window.location.pathname === '/login' || window.location.pathname === '/signup')) {
+      window.history.replaceState(null, '', '/')
+    }
+  }, [user])
+
+  const navigatePublic = (path, { replace = false } = {}) => {
+    if (path !== window.location.pathname) {
+      window.history[replace ? 'replaceState' : 'pushState'](null, '', path)
+    }
+    setPublicView(publicViewFor(path))
+    if (!replace) window.scrollTo(0, 0)
+  }
 
   useEffect(() => {
     var cancelled = false
@@ -319,7 +350,22 @@ export default function App() {
     return <p className="app-loading" role="status">Signing you in…</p>
   }
   if (!user) {
-    return <Login onLogin={handleLogin} onSignup={handleSignup} onGoogleLogin={handleGoogleLogin} />
+    if (publicView === 'landing') {
+      return <Landing onNavigate={navigatePublic} />
+    }
+
+    const onJoinPage = window.location.pathname === '/join-class'
+    return (
+      <Login
+        key={publicView}
+        initialMode={publicView}
+        onLogin={handleLogin}
+        onSignup={handleSignup}
+        onGoogleLogin={handleGoogleLogin}
+        onModeChange={onJoinPage ? undefined : (mode) => navigatePublic(`/${mode}`, { replace: true })}
+        onHome={() => navigatePublic('/')}
+      />
+    )
   }
   if (user.role === 'teacher') {
     return <TeacherApp user={user} token={token} onLogout={logout} />

@@ -112,7 +112,7 @@ function GoogleSignInButton({ onCredential, onError, isSignup }) {
   return <div ref={containerRef} className="google-gis-button" />
 }
 
-export default function Login({ onLogin, onSignup, onGoogleLogin }) {
+export default function Login({ onLogin, onSignup, onGoogleLogin, initialMode = 'login', onModeChange, onHome }) {
   const [rememberMe, setRememberMe] = useState(false)
   const [resending, setResending] = useState(false)
   const [pendingEmail, setPendingEmail] = useState('')
@@ -120,7 +120,7 @@ export default function Login({ onLogin, onSignup, onGoogleLogin }) {
   const [show, setShow] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
   const [pwLen, setPwLen] = useState(0)
-  const [mode, setMode] = useState('login') // 'login', 'signup' or 'forgot'
+  const [mode, setMode] = useState(initialMode) // 'login', 'signup' or 'forgot'
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const googleSubmittingRef = useRef(false)
@@ -137,6 +137,7 @@ export default function Login({ onLogin, onSignup, onGoogleLogin }) {
     if (next !== 'login') setRememberMe(false)
 
     setMode(next)
+    if (next === 'login' || next === 'signup') onModeChange?.(next)
   }
 
   const submit = async (e) => {
@@ -261,7 +262,18 @@ export default function Login({ onLogin, onSignup, onGoogleLogin }) {
   return (
     <div className="mybread-sign-in">
       <section className="brand-story">
-        <div className="mybread-wordmark">MyBread</div>
+        <a
+          className="mybread-wordmark"
+          href="/"
+          aria-label="MyBread home"
+          onClick={(e) => {
+            if (!onHome || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+            e.preventDefault()
+            onHome()
+          }}
+        >
+          MyBread
+        </a>
         <p className="brand-promise">
           Learn how{' '}<br />
           <span className="em">money works</span>{' '}<br />
