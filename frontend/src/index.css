@@ -11,6 +11,12 @@ html, body, #root {
     height: 100%; 
 }
 
-body { 
-    margin: 0; 
+body {
+    margin: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    html, body {
+        overscroll-behavior-y: none;
+    }
 }
