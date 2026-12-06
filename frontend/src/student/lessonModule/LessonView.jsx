@@ -5,6 +5,7 @@ import '../lessonView.css'
 export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, walletStatus, onRetryWallet, onResult, onMiniComplete, onBack, onRetry}) {
   const [phase, setPhase] = useState('reading')
   const [choice, setChoice] = useState(null)
+  const [checkedChoice, setCheckedChoice] = useState(null)
   const [answers, setAnswers] = useState({})
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
@@ -12,7 +13,8 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, wa
   const [submitting, setSubmitting] = useState(false)
   const screen = lesson.screens?.[sectionIndex]
   const check = screen?.checkQuestion
-  const correct = check && choice === check.correct
+  const checked = checkedChoice !== null && checkedChoice === choice
+  const correct = Boolean(check) && checked && choice === check.correct
   const questions = lesson.questions || []
   const pass = lesson.passingCorrect || Math.ceil(questions.length * 0.8)
   const goTop = () => window.scrollTo(0, 0)
@@ -101,20 +103,22 @@ export default function LessonView({ lesson, mode = 'mini', sectionIndex = 0, wa
     </section> : <section className="lv-card">
       {check ? <fieldset className="lv-question">
         <legend>{check.question}</legend>
-        {check.answers.map((answer, i) => <label key={i} className={'lv-answer' + (choice === i ? (correct ? ' lv-correct' : ' lv-wrong') : '')}>
-          <input type="radio" name={`check-${lesson.id}-${sectionIndex}`} checked={choice === i} onChange={() => setChoice(i)} />
+        {check.answers.map((answer, i) => <label key={i} className={'lv-answer' + (choice === i ? (checked ? (correct ? ' lv-correct' : ' lv-wrong') : ' lv-selected') : '')}>
+          <input type="radio" name={`check-${lesson.id}-${sectionIndex}`} checked={choice === i} disabled={correct} onChange={() => setChoice(i)} />
           <span>{answer}</span>
         </label>)}
       </fieldset> : <p>This mini-lesson has no check question.</p>}
-      {choice !== null && <p role="status" className={'lv-feedback' + (correct ? '' : ' lv-retry')}>
+      {checked && <p role="status" className={'lv-feedback' + (correct ? '' : ' lv-retry')}>
         <strong>{correct ? 'Correct.' : 'Not quite.'}</strong> {correct ? check.explanation : 'Look back at the reading and try another answer.'}
       </p>}
       {error && <p role="alert" className="alert lv-gap">{error}</p>}
       <div className="lv-actions">
         <button type="button" className="btn ghost" onClick={() => { setPhase('reading'); goTop() }}>Back to reading</button>
-        <button type="button" className="btn" disabled={submitting || (Boolean(check) && !correct)} onClick={finishMini}>
-          {submitting ? 'Saving…' : 'Complete mini-lesson'}
-        </button>
+        {check && !correct
+          ? <button type="button" className="btn" disabled={choice === null || checked} onClick={() => setCheckedChoice(choice)}>Submit answer</button>
+          : <button type="button" className="btn" disabled={submitting} onClick={finishMini}>
+            {submitting ? 'Saving…' : 'Complete mini-lesson'}
+          </button>}
       </div>
     </section> : result ? <section className="lv-card">
       {result.passed && <div className="lv-rewards">
