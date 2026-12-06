@@ -286,6 +286,7 @@
   .lp-nav-actions .lp-btn { height: 38px; padding: 0 14px; font-size: 15px; }
   .lp-hero {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
     gap: 28px;
     padding-top: 28px;
   }
