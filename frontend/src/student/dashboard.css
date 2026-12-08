@@ -64,7 +64,6 @@
 .dash-quest-meta { margin-top: 6px; color: var(--muted); font-size: var(--t-xs); }
 .dash-quest-difficulty { text-transform: capitalize; }
 .dash-quest-difficulty.hard { color: var(--loss); font-weight: 600; }
-.dash-quest-reward { margin-bottom: 12px; color: var(--mallard); font-weight: 600; }
 
 /* Portfolio */
 .dash-portfolio-value { font-family: var(--display); font-size: var(--t-4xl); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }

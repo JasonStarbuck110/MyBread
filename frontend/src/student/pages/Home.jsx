@@ -52,13 +52,13 @@ export default function Home({
 	onOpenAssignment,
 	token,
 	onQuestSync,
+	onQuestRewardNotice,
 	questActivityError = ''
 }) {
 	const [dailyQuestData, setDailyQuestData] = useState(null)
 	const [dailyQuestError, setDailyQuestError] = useState('')
 	const [dailyQuestLoading, setDailyQuestLoading] = useState(true)
 	const [claimingQuest, setClaimingQuest] = useState(null)
-	const [questRewardNotice, setQuestRewardNotice] = useState('')
 	const [questClaimError, setQuestClaimError] = useState('')
 	const next = lessons.find(l => l.status === 'next')
 	const { level, xpCurrent, xpNext, isMaxLevel } = getLevelInfo(xp)
@@ -88,22 +88,12 @@ export default function Home({
 		}
 	}, [token, onQuestSync])
 
-	useEffect(() => {
-		if (!questRewardNotice) return
-
-		const timer = setTimeout(() => {
-			setQuestRewardNotice('')
-		}, 5000)
-
-		return () => clearTimeout(timer)
-	}, [questRewardNotice])
-
 	async function handleClaimQuest(questId) {
 		if (claimingQuest !== null) return
 
 		setClaimingQuest(questId)
 		setQuestClaimError('')
-		setQuestRewardNotice('')
+		onQuestRewardNotice('')
 
 		try {
 			const result = await claimDailyQuest(
@@ -132,11 +122,11 @@ export default function Home({
 			}
 
 			if (result.awardedExp > 0) {
-				setQuestRewardNotice(
+				onQuestRewardNotice(
 					`Daily quest reward: +${result.awardedExp} XP!`
 				)
 			} else {
-				setQuestRewardNotice(
+				onQuestRewardNotice(
 					'This quest reward has already been claimed.'
 				)
 			}
@@ -213,11 +203,6 @@ export default function Home({
 					{dailyQuestLoading && <p className="muted">Loading today&apos;s quests…</p>}
 					{dailyQuestError && <p role="alert" className="alert">{dailyQuestError}</p>}
 					{questActivityError && <p role="alert" className="alert">{questActivityError}</p>}
-					{questRewardNotice && (
-						<p className="dash-quest-reward" role="status">
-							{questRewardNotice}
-						</p>
-					)}
 					{questClaimError && (
 						<p className="alert" role="alert">
 							{questClaimError}

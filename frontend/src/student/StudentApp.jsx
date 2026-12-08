@@ -49,6 +49,7 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
   const [assignmentsError, setAssignmentsError] = useState('')
   const [assignmentRefresh, setAssignmentRefresh] = useState(0)
   const [assignmentRewardNotice, setAssignmentRewardNotice] = useState('')
+  const [questRewardNotice, setQuestRewardNotice] = useState('')
   const [questActivityError, setQuestActivityError] = useState('')
   const [, setClassesError] = useState('')
   const [, setClassesLoading] = useState(true)
@@ -144,6 +145,16 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
 
     return () => clearTimeout(timer)
   }, [assignmentRewardNotice])
+
+  useEffect(() => {
+    if (!questRewardNotice) return
+
+    const timer = setTimeout(() => {
+      setQuestRewardNotice('')
+    }, 5000)
+
+    return () => clearTimeout(timer)
+  }, [questRewardNotice])
 
   useEffect(() => {
     var cancelled = false
@@ -567,6 +578,9 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
   }
 
   const handleQuestSync = useCallback(totalExp => setXp(totalExp), [])
+  const handleQuestRewardNotice = useCallback(notice => {
+    setQuestRewardNotice(notice)
+  }, [])
 
   return (
     <Shell
@@ -582,7 +596,7 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
       }}
     >
         <div className="toasts" role="status" aria-live="polite">
-          {[miniRewardNotice, assignmentRewardNotice].filter(Boolean).map(text => {
+          {[miniRewardNotice, assignmentRewardNotice, questRewardNotice].filter(Boolean).map(text => {
             const failed = /could not|unavailable/i.test(text)
             return (
               <div key={text} className={failed ? 'toast is-error' : 'toast'}>
@@ -609,6 +623,7 @@ export default function StudentApp({ user, token, onLogout, initialJoinCode = ''
             onOpenAssignment={openAssignment}
             token={token}
             onQuestSync={handleQuestSync}
+            onQuestRewardNotice={handleQuestRewardNotice}
             questActivityError={questActivityError}
           />
         )}
